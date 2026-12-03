@@ -291,15 +291,15 @@ insert into public.booking_clinics (id, name, address) values
 on conflict (id) do update set name = excluded.name, address = excluded.address;
 
 -- Miracle: Sat, Sun 17-20      Roma: Wed 14-20
--- Manook:  Mon 14-21, Tue / Thu / Fri 18-23
+-- Manook:  Tue 14-21, Mon / Thu / Fri 18-23
 -- The weekly schedule is replaced as a whole, so removed days really disappear.
 delete from public.booking_hours where clinic_id in ('miracle', 'roma', 'manook');
 insert into public.booking_hours (clinic_id, weekday, start_time, end_time) values
   ('miracle', 6, '17:00', '20:00'),
   ('miracle', 0, '17:00', '20:00'),
   ('roma',    3, '14:00', '20:00'),
-  ('manook',  1, '14:00', '21:00'),
-  ('manook',  2, '18:00', '23:00'),
+  ('manook',  1, '18:00', '23:00'),
+  ('manook',  2, '14:00', '21:00'),
   ('manook',  4, '18:00', '23:00'),
   ('manook',  5, '18:00', '23:00');
 

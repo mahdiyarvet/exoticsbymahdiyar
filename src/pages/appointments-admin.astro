@@ -138,7 +138,7 @@ import { CLINICS, CATEGORIES } from '../data/booking.js';
   import { supabase } from '../lib/supabase.js';
   import {
     CLINICS, CATEGORIES, STATUS_LABELS, tehranNow, slotsFor,
-    formatDayLong, formatTime, formatPrice, normalizePhone, weekdayOf,
+    formatDayLong, formatTime, formatPrice, normalizePhone,
   } from '../data/booking.js';
 
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
@@ -258,7 +258,7 @@ import { CLINICS, CATEGORIES } from '../data/booking.js';
     const slots = aDate.value ? slotsFor(clinic, aDate.value) : [];
     aTime.innerHTML = slots.length
       ? slots.map((t) => `<option value="${t}">${formatTime(t)}</option>`).join('')
-      : `<option value="">${aDate.value ? (weekdayOf(aDate.value) === 5 ? 'جمعه — ساعت کاری ندارد' : 'این کلینیک این روز کار نمی‌کند') : 'ابتدا تاریخ را انتخاب کنید'}</option>`;
+      : `<option value="">${aDate.value ? 'این مرکز این روز ساعت کاری ندارد' : 'ابتدا تاریخ را انتخاب کنید'}</option>`;
   }
   aClinic.addEventListener('change', refreshTimes);
   aDate.addEventListener('change', refreshTimes);

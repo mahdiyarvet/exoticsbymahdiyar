@@ -3,18 +3,18 @@ import Base from '../layouts/Base.astro';
 import { WHATSAPP_NUMBER, TELEGRAM_USER } from '../lib/contact.js';
 import { CLINICS, CATEGORIES, VISIT_INCLUDES, TARIFF_NOTE, formatPrice, hoursSummary } from '../data/booking.js';
 
-const waText = encodeURIComponent('سلام، برای هماهنگی نوبت حضوری (روز جمعه) پیام می‌دهم.');
+const waText = encodeURIComponent('سلام، برای هماهنگی زمان نوبت حضوری پیام می‌دهم.');
 ---
 
 <Base
   title="رزرو آنلاین نوبت ویزیت حضوری"
-  description="رزرو آنلاین نوبت ویزیت حضوری حیوانات اگزوتیک (پرنده، جونده، خزنده و پستانداران کوچک) در کلینیک‌های میراکل و روما، با تعرفه‌ی مشخص و زمان‌بندی ۳۰ دقیقه‌ای."
+  description="رزرو آنلاین نوبت ویزیت حضوری حیوانات اگزوتیک (پرنده، جونده، خزنده و پستانداران کوچک) در کلینیک‌های میراکل و روما و بیمارستان دامپزشکی مانوک، با تعرفه‌ی مشخص و زمان‌بندی ۳۰ دقیقه‌ای."
 >
   <section class="section container bk">
     <span class="eyebrow">نوبت حضوری</span>
     <h1>رزرو آنلاین نوبت ویزیت حضوری</h1>
     <p class="lead muted">
-      کلینیک و روز را انتخاب کن، یکی از زمان‌های خالی ۳۰ دقیقه‌ای را بردار و اطلاعات حیوانت را وارد کن؛ نوبت همان لحظه ثبت می‌شود.
+      محل ویزیت و روز را انتخاب کن، یکی از زمان‌های خالی ۳۰ دقیقه‌ای را بردار و اطلاعات حیوانت را وارد کن؛ نوبت همان لحظه ثبت می‌شود.
     </p>
 
     <div class="bk-note">
@@ -45,7 +45,7 @@ const waText = encodeURIComponent('سلام، برای هماهنگی نوبت �
     <div id="bk-app" class="bk-app">
       <div id="bk-flow">
         <div class="bk-step">
-          <h3><span class="bk-n">۱</span> کلینیک را انتخاب کن</h3>
+          <h3><span class="bk-n">۱</span> محل ویزیت را انتخاب کن</h3>
           <div class="bk-clinics">
             {CLINICS.map((c) => (
               <button type="button" class="bk-clinic" data-clinic={c.id} aria-pressed="false">
@@ -60,7 +60,7 @@ const waText = encodeURIComponent('سلام، برای هماهنگی نوبت �
             ))}
           </div>
           <p class="bk-friday muted">
-            روزهای <b>جمعه</b> نوبت آنلاین ندارند؛ برای هماهنگی پیام بده:{' '}
+            زمان مناسبی پیدا نکردی؟ برای هماهنگی پیام بده:{' '}
             <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${waText}`} target="_blank" rel="noopener">واتساپ</a>{' · '}
             <a href={`https://t.me/${TELEGRAM_USER}`} target="_blank" rel="noopener">تلگرام</a>
           </p>
@@ -344,7 +344,7 @@ const waText = encodeURIComponent('سلام، برای هماهنگی نوبت �
     } catch {
       if (clinicId !== id) return;
       stepDay.hidden = true;
-      showError(errBox, 'دریافت زمان‌های خالی ممکن نشد. اتصال اینترنت را بررسی کنید و دوباره روی کلینیک بزنید.');
+      showError(errBox, 'دریافت زمان‌های خالی ممکن نشد. اتصال اینترنت را بررسی کنید و دوباره روی محل ویزیت بزنید.');
       return;
     }
     if (clinicId !== id) return;
@@ -435,7 +435,7 @@ const waText = encodeURIComponent('سلام، برای هماهنگی نوبت �
       <p class="muted">این کد پیگیری را نگه دارید؛ برای لغو یا پیگیری لازم است.</p>
       <div class="bk-code" id="bk-code">${esc(data.code)}</div>
       <ul class="bk-detail">
-        <li><span>کلینیک</span><span>${esc(clinic.name)}</span></li>
+        <li><span>محل ویزیت</span><span>${esc(clinic.name)}</span></li>
         <li><span>زمان</span><span>${esc(formatDayLong(date))}، ساعت ${esc(formatTime(time))}</span></li>
         <li><span>نوع حیوان</span><span>${esc(cat.label)}</span></li>
         <li><span>هزینه‌ی ویزیت کامل</span><span>${esc(formatPrice(data.price))}</span></li>
@@ -463,7 +463,7 @@ const waText = encodeURIComponent('سلام، برای هماهنگی نوبت �
       <ul class="bk-detail">
         <li><span>وضعیت</span><span class="bk-status bk-status--${esc(a.status)}">${esc((STATUS_LABELS as any)[a.status] ?? a.status)}</span></li>
         <li><span>نام</span><span>${esc(a.owner_name)}</span></li>
-        <li><span>کلینیک</span><span>${esc(clinic?.name ?? a.clinic_id)}</span></li>
+        <li><span>محل ویزیت</span><span>${esc(clinic?.name ?? a.clinic_id)}</span></li>
         <li><span>زمان</span><span>${esc(formatDayLong(a.date))}، ساعت ${esc(formatTime(a.time))}</span></li>
         ${cat ? `<li><span>نوع حیوان</span><span>${esc(cat.label)}</span></li>` : ''}
         ${a.price ? `<li><span>هزینه‌ی ویزیت کامل</span><span>${esc(formatPrice(a.price))}</span></li>` : ''}

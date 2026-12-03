@@ -286,18 +286,22 @@ grant execute on function public.booking_cancel(text, text) to anon, authenticat
 
 insert into public.booking_clinics (id, name, address) values
   ('miracle', 'کلینیک میراکل', 'تهرانپارس، خیابان زفرقندی، پلاک ۹۰، واحد ۱'),
-  ('roma',    'کلینیک دامپزشکی روما', 'نیاوران، کاشانک، خیابان پورابتهاج، بن‌بست طائی، پلاک ۶، طبقه اول')
+  ('roma',    'کلینیک دامپزشکی روما', 'نیاوران، کاشانک، خیابان پورابتهاج، بن‌بست طائی، پلاک ۶، طبقه اول'),
+  ('manook',  'بیمارستان دامپزشکی مانوک', 'تهران، خیابان ملاصدرا، بین شیخ بهایی و بلوار شیرازی، پلاک ۱۸۸')
 on conflict (id) do update set name = excluded.name, address = excluded.address;
 
--- Miracle: Sat, Tue, Thu 17:00-20:00      Roma: Sun 13-19, Mon 17-20, Wed 13-19
+-- Miracle: Sat, Sun 17-20      Roma: Wed 14-20
+-- Manook:  Mon 14-21, Tue / Thu / Fri 18-23
+-- The weekly schedule is replaced as a whole, so removed days really disappear.
+delete from public.booking_hours where clinic_id in ('miracle', 'roma', 'manook');
 insert into public.booking_hours (clinic_id, weekday, start_time, end_time) values
   ('miracle', 6, '17:00', '20:00'),
-  ('miracle', 2, '17:00', '20:00'),
-  ('miracle', 4, '17:00', '20:00'),
-  ('roma',    0, '13:00', '19:00'),
-  ('roma',    1, '17:00', '20:00'),
-  ('roma',    3, '13:00', '19:00')
-on conflict (clinic_id, weekday, start_time) do nothing;
+  ('miracle', 0, '17:00', '20:00'),
+  ('roma',    3, '14:00', '20:00'),
+  ('manook',  1, '14:00', '21:00'),
+  ('manook',  2, '18:00', '23:00'),
+  ('manook',  4, '18:00', '23:00'),
+  ('manook',  5, '18:00', '23:00');
 
 insert into public.booking_categories (id, label, price_toman) values
   ('bird',         'پرندگان',                      900000),

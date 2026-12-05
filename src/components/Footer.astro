@@ -20,13 +20,22 @@ const year = new Date().toLocaleDateString('fa-IR', { year: 'numeric' });
       </div>
       <div>
         <h4>ارتباط</h4>
-        <a href="/visit">ویزیت آنلاین</a>
-        <a href="/exotic-vet">دامپزشک اگزوتیک</a>
-        <a href="/reptile-vet">دامپزشک خزندگان</a>
-        <a href="/bird-vet">دامپزشک پرندگان</a>
+        <a href="/visit/">ویزیت آنلاین</a>
         <a href="https://instagram.com/exoticsbymahdiyar" target="_blank" rel="noopener">اینستاگرام</a>
         <a href="/about">درباره من</a>
         <a href="/rss.xml">RSS</a>
+      </div>
+      <div>
+        <h4>دامپزشک تخصصی</h4>
+        <a href="/exotic-vet/">دامپزشک اگزوتیک</a>
+        <a href="/reptile-vet/">دامپزشک خزندگان</a>
+        <a href="/snake-vet/">دامپزشک مار</a>
+        <a href="/turtle-vet/">دامپزشک لاک‌پشت</a>
+        <a href="/bearded-dragon-vet/">دامپزشک اژدهای ریشو</a>
+        <a href="/bird-vet/">دامپزشک پرندگان</a>
+        <a href="/parrot-vet/">دامپزشک طوطی</a>
+        <a href="/budgerigar-vet/">دامپزشک مرغ عشق</a>
+        <a href="/rabbit-vet/">دامپزشک خرگوش</a>
       </div>
     </div>
   </div>
@@ -38,10 +47,10 @@ const year = new Date().toLocaleDateString('fa-IR', { year: 'numeric' });
 
 <style>
   .site-footer { margin-top: auto; border-top: 1px solid var(--border); background: var(--bg-soft); padding-top: 54px; }
-  .foot { display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; padding-bottom: 34px; }
+  .foot { display: grid; grid-template-columns: 1.2fr 1.6fr; gap: 40px; padding-bottom: 34px; }
   .brand .logo { font-weight: 700; font-size: 18px; margin-bottom: 12px; }
   .brand p { max-width: 44ch; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
   .cols h4 { font-size: 14px; color: var(--accent); margin-bottom: 14px; }
   .cols a { display: block; color: var(--text-muted); padding: 5px 0; font-size: 15px; transition: color .2s; }
   .cols a:hover { color: var(--brand); }
@@ -49,4 +58,5 @@ const year = new Date().toLocaleDateString('fa-IR', { year: 'numeric' });
   .credits-link { font-size: 12.5px; }
   .credits-link:hover { color: var(--brand); }
   @media (max-width: 720px) { .foot { grid-template-columns: 1fr; gap: 28px; } }
+  @media (max-width: 520px) { .cols { grid-template-columns: 1fr 1fr; } }
 </style>

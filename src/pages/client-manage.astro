@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import '../styles/record-sheet.css';
 ---
 <Base
   title="مدیریت پرونده مشتری"
@@ -62,9 +63,7 @@ import Base from '../layouts/Base.astro';
           <button type="button" id="delete-pet-btn" class="danger-link">حذف این پت</button>
         </div>
 
-        <div id="allergy-banner" class="allergy-banner" hidden>
-          ⚠️ هشدار آلرژی/حساسیت دارویی: <strong id="allergy-text"></strong>
-        </div>
+        <div id="allergy-banner" class="rs-allergy" role="note" aria-live="polite" hidden></div>
 
         <section class="overview-grid" aria-label="خلاصه پرونده">
           <article class="overview-card next-visit-card">
@@ -86,14 +85,30 @@ import Base from '../layouts/Base.astro';
         </section>
 
         <nav class="record-tabs" aria-label="بخش‌های پرونده">
-          <a href="#timeline-section" class="active">نمای کلی</a>
+          <a href="#profile-section" class="active">پروفایل</a>
+          <a href="#soap-section">ویزیت‌ها (SOAP)</a>
+          <a href="#timeline-section">جدول زمانی</a>
           <a href="#medical-section">سوابق پزشکی</a>
-          <a href="#visit-section">ویزیت‌ها</a>
           <a href="#file-section">فایل‌ها</a>
         </nav>
 
+        <section class="record-section" id="profile-section">
+          <h2>پروفایل کامل حیوان</h2>
+          <div class="rs-sheet-wrap"><table class="rs-sheet"><tbody id="profile-sheet"></tbody></table></div>
+        </section>
+
+        <section class="record-section" id="owner-section">
+          <h2>مشخصات صاحب حیوان</h2>
+          <div class="rs-sheet-wrap"><table class="rs-sheet"><tbody id="owner-sheet"></tbody></table></div>
+        </section>
+
+        <section class="record-section" id="soap-section">
+          <h2>تاریخچه ویزیت‌ها (SOAP)</h2>
+          <div id="soap-list"><p class="rs-none">در حال بارگذاری...</p></div>
+        </section>
+
         <section class="record-section details-section">
-          <h2>مشخصات پت</h2>
+          <h2>ویرایش مشخصات پت</h2>
           <form id="pet-details-form" class="inline-form">
             <label>نام پت
               <input type="text" name="name" />
@@ -117,8 +132,27 @@ import Base from '../layouts/Base.astro';
             <label>شماره میکروچیپ / بند پا
               <input type="text" name="microchip_band" />
             </label>
+            <label>وضعیت عقیم‌سازی
+              <select name="neutered">
+                <option value="">نامشخص</option>
+                <option value="yes">عقیم شده</option>
+                <option value="no">عقیم نشده</option>
+              </select>
+            </label>
+            <label>جیره غذایی
+              <input type="text" name="diet" placeholder="مثلاً حشرات + سبزیجات، پلت" />
+            </label>
+            <label class="span-2">محیط نگهداری
+              <input type="text" name="housing" placeholder="ابعاد قفس/ترراریوم، دما، UVB، بستر" />
+            </label>
+            <label class="span-2">بیماری‌های زمینه‌ای / مزمن
+              <input type="text" name="chronic_conditions" />
+            </label>
+            <label class="span-2">داروهای مصرفی فعلی
+              <input type="text" name="current_medications" />
+            </label>
             <label class="span-2">آلرژی / حساسیت دارویی
-              <input type="text" name="allergies" placeholder="در صورت وجود بنویسید — در بالای پرونده به‌صورت هشدار نمایش داده می‌شود" />
+              <input type="text" name="allergies" placeholder="نام داروها را با ویرگول جدا کنید — بالای پرونده هشدار داده می‌شود و هنگام ثبت نسخه چک می‌شود" />
             </label>
             <button type="submit" class="span-2">ذخیره مشخصات</button>
           </form>
@@ -224,7 +258,8 @@ import Base from '../layouts/Base.astro';
               <h3>تزریق / واکسن</h3>
               <form class="stack-form medical-subform" data-record-type="injection">
                 <input type="date" name="record_date" required />
-                <input type="text" name="title" placeholder="نام واکسن یا دارو" required />
+                <input type="text" name="title" data-drug-input placeholder="نام واکسن یا دارو" required />
+                <p class="rs-drug-warning" hidden></p>
                 <input type="text" name="value" placeholder="دوز و روش تزریق" />
                 <input type="text" name="note" placeholder="یادداشت (اختیاری)" />
                 <label class="checkbox-row">
@@ -239,7 +274,8 @@ import Base from '../layouts/Base.astro';
               <h3>نسخه</h3>
               <form class="stack-form medical-subform" data-record-type="prescription">
                 <input type="date" name="record_date" required />
-                <input type="text" name="title" placeholder="نام دارو" required />
+                <input type="text" name="title" data-drug-input placeholder="نام دارو" required />
+                <p class="rs-drug-warning" hidden></p>
                 <input type="text" name="value" placeholder="دوز و دستور مصرف" />
                 <input type="text" name="note" placeholder="یادداشت (اختیاری)" />
                 <label class="checkbox-row">
@@ -870,6 +906,7 @@ import Base from '../layouts/Base.astro';
 
 <script>
   import { supabase } from '../lib/supabase.js';
+  import { renderProfileSheet, renderOwnerSheet, renderAllergyBanner, renderSoapHistory, allergyMatches } from '../lib/record-sheet';
 
   const el = (id: string) => document.getElementById(id) as HTMLElement;
   const clientId = new URLSearchParams(window.location.search).get('id');
@@ -901,6 +938,28 @@ import Base from '../layouts/Base.astro';
   let client: any = null;
   let pets: any[] = [];
   let activePetId: number | null = null;
+  let latestWeightText = '';
+
+  function renderProfile() {
+    const pet = pets.find((p) => p.id === activePetId);
+    if (pet) el('profile-sheet').innerHTML = renderProfileSheet(pet, { latestWeight: latestWeightText });
+  }
+
+  function activeAllergies(): string {
+    return String(pets.find((p) => p.id === activePetId)?.allergies ?? '');
+  }
+
+  function updateDrugWarning(form: HTMLFormElement): string[] {
+    const input = form.querySelector<HTMLInputElement>('[data-drug-input]');
+    const warning = form.querySelector<HTMLElement>('.rs-drug-warning');
+    if (!input || !warning) return [];
+    const hits = allergyMatches(activeAllergies(), input.value);
+    warning.hidden = !hits.length;
+    warning.textContent = hits.length
+      ? `⚠ این دارو با حساسیت ثبت‌شده‌ی حیوان تطابق دارد: ${hits.join('، ')}`
+      : '';
+    return hits;
+  }
 
   async function callPetFunction(payload: Record<string, unknown>) {
     const { data: sessionData } = await supabase.auth.getSession();
@@ -941,12 +1000,8 @@ import Base from '../layouts/Base.astro';
       ? relativeVisitDate(pet.next_visit_date)
       : 'از بخش مشخصات تعیین کنید';
 
-    if (pet.allergies) {
-      el('allergy-text').textContent = pet.allergies;
-      el('allergy-banner').hidden = false;
-    } else {
-      el('allergy-banner').hidden = true;
-    }
+    renderAllergyBanner(el('allergy-banner'), pet.allergies);
+    renderProfile();
 
     const form = el('pet-details-form') as HTMLFormElement;
     (form.elements.namedItem('name') as HTMLInputElement).value = pet.name ?? '';
@@ -956,6 +1011,11 @@ import Base from '../layouts/Base.astro';
     (form.elements.namedItem('color_markings') as HTMLInputElement).value = pet.color_markings ?? '';
     (form.elements.namedItem('microchip_band') as HTMLInputElement).value = pet.microchip_band ?? '';
     (form.elements.namedItem('allergies') as HTMLInputElement).value = pet.allergies ?? '';
+    (form.elements.namedItem('neutered') as HTMLSelectElement).value = pet.neutered ?? '';
+    for (const key of ['diet', 'housing', 'chronic_conditions', 'current_medications']) {
+      (form.elements.namedItem(key) as HTMLInputElement).value = pet[key] ?? '';
+    }
+    document.querySelectorAll<HTMLFormElement>('.medical-subform').forEach(updateDrugWarning);
 
     const visitDateForm = el('visit-date-form') as HTMLFormElement;
     (visitDateForm.elements.namedItem('next_visit_date') as HTMLInputElement).value = pet.next_visit_date ?? '';
@@ -998,10 +1058,14 @@ import Base from '../layouts/Base.astro';
     if (!weights.length) {
       chart.innerHTML = '<span class="chart-empty">هنوز وزنی ثبت نشده است</span>';
       el('summary-weight').textContent = 'ثبت نشده';
+      latestWeightText = '';
+      renderProfile();
       return;
     }
     const latest = weights[weights.length - 1];
     el('summary-weight').textContent = `${latest.value.toLocaleString('fa-IR')} گرم`;
+    latestWeightText = `${latest.value.toLocaleString('fa-IR')} گرم (${new Date(latest.date).toLocaleDateString('fa-IR')})`;
+    renderProfile();
     const min = Math.min(...weights.map((point) => point.value));
     const max = Math.max(...weights.map((point) => point.value));
     const range = Math.max(max - min, max * .08, 1);
@@ -1087,6 +1151,7 @@ import Base from '../layouts/Base.astro';
     type Entry = { sortKey: string; html: string };
     const entries: Entry[] = [];
     renderWeightChart(medical ?? []);
+    el('soap-list').innerHTML = renderSoapHistory(visits ?? [], { admin: true });
     const hasClinicalContent = (visits?.length ?? 0) + (medical?.length ?? 0) > 0;
     el('summary-status').textContent = hasClinicalContent ? 'در حال پیگیری' : 'پرونده فعال';
     el('summary-status-caption').textContent = hasClinicalContent
@@ -1214,7 +1279,7 @@ import Base from '../layouts/Base.astro';
   }
 
   function renderLocalPreview() {
-    client = { id: 0, full_name: 'سارا احمدی', phone: '۰۹۱۲ ۳۴۵ ۶۷۸۹' };
+    client = { id: 0, full_name: 'سارا احمدی', phone: '۰۹۱۲ ۳۴۵ ۶۷۸۹', email: '', national_id: '', address: 'تهران، سعادت‌آباد', status: 'active', created_at: '2026-04-12T10:00:00Z' };
     const pet = {
       id: 0,
       name: 'آریو',
@@ -1225,6 +1290,13 @@ import Base from '../layouts/Base.astro';
       microchip_band: 'EX-1402-031',
       allergies: 'حساسیت احتمالی به انروفلوکساسین',
       next_visit_date: new Date(Date.now() + 9 * 86400000).toISOString().slice(0, 10),
+      neutered: '',
+      diet: 'جیرجیرک و سوسک دوبیا + سبزیجات برگ‌دار، مکمل کلسیم',
+      housing: 'ترراریوم ۱۲۰×۶۰ سانتی‌متر، نقطه گرم ۴۰ درجه، UVB T5',
+      chronic_conditions: '',
+      current_medications: '',
+      created_at: '2026-04-12T10:00:00Z',
+      updated_at: '2026-09-09T10:00:00Z',
     };
     pets = [pet];
     activePetId = pet.id;
@@ -1234,6 +1306,7 @@ import Base from '../layouts/Base.astro';
     el('client-meta').textContent = `شماره تماس: ${client.phone}`;
     el('owner-avatar').textContent = 'س';
     el('pets-count').textContent = '۱';
+    el('owner-sheet').innerHTML = renderOwnerSheet(client);
     renderPetsBar();
     el('pet-record').hidden = false;
     renderPetHeader(pet);
@@ -1250,6 +1323,10 @@ import Base from '../layouts/Base.astro';
       { record_type: 'weight', record_date: '2026-09-09', value: '420' },
     ];
     renderWeightChart(demoWeights);
+    el('soap-list').innerHTML = renderSoapHistory([
+      { id: 2, visit_date: '2026-09-11', subjective: 'کاهش اشتها از یک هفته قبل', objective: 'پوسته‌ریزی خفیف پشتی، دمای بدن طبیعی', assessment: 'درماتیت خفیف ناشی از رطوبت پایین', plan: 'افزایش رطوبت به ۴۰٪، حمام آب ولرم هفته‌ای دو بار', is_visible_to_client: true },
+      { id: 1, visit_date: '2026-04-12', subjective: 'معاینه دوره‌ای', objective: 'وضعیت بدنی مطلوب', assessment: '', plan: '', is_visible_to_client: false },
+    ], { admin: true });
     el('summary-status').textContent = 'در حال پیگیری';
     el('summary-status-caption').textContent = '۶ رکورد بالینی ثبت شده است';
     const demoRows = [
@@ -1309,6 +1386,7 @@ import Base from '../layouts/Base.astro';
     el('client-name').textContent = client.full_name;
     el('client-meta').textContent = client.phone ? `شماره تماس: ${client.phone}` : 'شماره تماس ثبت نشده';
     el('owner-avatar').textContent = String(client.full_name || 'م').trim().charAt(0) || 'م';
+    el('owner-sheet').innerHTML = renderOwnerSheet(client);
 
     await loadPets();
   }
@@ -1384,6 +1462,11 @@ import Base from '../layouts/Base.astro';
         color_markings: String(formData.get('color_markings') || '').trim(),
         microchip_band: String(formData.get('microchip_band') || '').trim(),
         allergies: String(formData.get('allergies') || '').trim(),
+        neutered: String(formData.get('neutered') || ''),
+        diet: String(formData.get('diet') || '').trim(),
+        housing: String(formData.get('housing') || '').trim(),
+        chronic_conditions: String(formData.get('chronic_conditions') || '').trim(),
+        current_medications: String(formData.get('current_medications') || '').trim(),
       },
     });
 
@@ -1568,10 +1651,13 @@ import Base from '../layouts/Base.astro';
   });
 
   document.querySelectorAll<HTMLFormElement>('.medical-subform').forEach((formEl) => {
+    formEl.querySelector('[data-drug-input]')?.addEventListener('input', () => updateDrugWarning(formEl));
     formEl.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!activePetId) return;
       const form = e.target as HTMLFormElement;
+      const hits = updateDrugWarning(form);
+      if (hits.length && !confirm(`هشدار حساسیت دارویی!\nاین حیوان به «${hits.join('، ')}» حساسیت ثبت‌شده دارد.\nآیا با وجود این هشدار ثبت شود؟`)) return;
       const recordType = form.dataset.recordType || 'other';
       const btn = form.querySelector('button') as HTMLButtonElement;
       const msg = el('medical-msg') as HTMLParagraphElement;

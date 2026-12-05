@@ -176,7 +176,7 @@ import Base from '../layouts/Base.astro';
     direction: ltr;
   }
   .clients-section {
-    max-width: 640px;
+    max-width: 1000px;
     margin: 0 auto;
     padding: 0 20px 60px;
   }
@@ -218,6 +218,16 @@ import Base from '../layouts/Base.astro';
     border-color: var(--brand);
     color: var(--brand);
   }
+  .clients-section :global(.cl-wrap) { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm, 10px); background: var(--surface); }
+  .clients-section :global(.cl-table) { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; }
+  .clients-section :global(.cl-table th) { text-align: right; font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--bg, #f8f7f2); padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .clients-section :global(.cl-table td) { padding: 11px 12px; border-top: 1px solid var(--border); vertical-align: middle; }
+  .clients-section :global(.cl-table tr:first-child td) { border-top: none; }
+  .clients-section :global(.cl-table th:not(:last-child)), .clients-section :global(.cl-table td:not(:last-child)) { border-inline-end: 1px solid var(--border); }
+  .clients-section :global(.cl-empty) { color: var(--text-muted); opacity: .7; font-size: 12px; }
+  .clients-section :global(.cl-nowrap) { white-space: nowrap; }
+  .clients-section :global(.cl-status) { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #216044; background: #e0f2e7; }
+  .clients-section :global(.cl-status.closed) { color: #756f69; background: #ece9e5; }
 </style>
 
 <script>
@@ -243,7 +253,7 @@ import Base from '../layouts/Base.astro';
   async function loadClients() {
     const listEl = document.getElementById('clients-list') as HTMLElement;
     const [{ data: clients }, { data: allPets }] = await Promise.all([
-      supabase.from('clients').select('id, full_name, phone').order('created_at', { ascending: false }),
+      supabase.from('clients').select('id, full_name, phone, national_id, status').order('created_at', { ascending: false }),
       supabase.from('pets').select('client_id, name, species_breed, next_visit_date'),
     ]);
 
@@ -259,25 +269,29 @@ import Base from '../layouts/Base.astro';
       petsByClient.set(p.client_id, list);
     }
 
-    listEl.innerHTML = clients.map((c) => {
+    const empty = '<span class="cl-empty">ثبت نشده</span>';
+    const val = (v: unknown) => (String(v ?? '').trim() ? esc(v) : empty);
+    const faDate = (d?: string | null) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString('fa-IR') : '');
+    const rows = clients.map((c) => {
       const clientPets = petsByClient.get(c.id) ?? [];
-      let petMeta = '';
-      if (clientPets.length === 1) {
-        const p = clientPets[0];
-        petMeta = [p.name ? 'پت: ' + p.name : '', p.species_breed ?? '', p.next_visit_date ? 'مراجعه: ' + new Date(p.next_visit_date).toLocaleDateString('fa-IR') : ''].filter(Boolean).join(' - ');
-      } else if (clientPets.length > 1) {
-        petMeta = `${clientPets.length} پت`;
-      }
+      const petNames = clientPets.map((p) => p.name || p.species_breed || 'بدون نام').join('، ');
+      const nextVisit = clientPets.map((p) => p.next_visit_date).filter(Boolean).sort()[0];
       return `
-      <div class="client-row">
-        <div class="client-row-info">
-          <div>${esc(c.full_name)}</div>
-          <div class="client-meta">${[c.phone, petMeta].filter(Boolean).map(esc).join(' - ')}</div>
-        </div>
-        <a class="manage-link" href="/client-manage?id=${c.id}">مدیریت پرونده</a>
-      </div>
-    `;
+      <tr>
+        <td><strong>${val(c.full_name)}</strong></td>
+        <td class="cl-nowrap" dir="ltr">${val(c.phone)}</td>
+        <td>${val(c.national_id)}</td>
+        <td>${clientPets.length ? `${clientPets.length.toLocaleString('fa-IR')} — ${esc(petNames)}` : empty}</td>
+        <td class="cl-nowrap">${val(faDate(nextVisit))}</td>
+        <td><span class="cl-status ${c.status === 'closed' ? 'closed' : ''}">${c.status === 'closed' ? 'بسته' : 'فعال'}</span></td>
+        <td class="cl-nowrap"><a class="manage-link" href="/client-manage?id=${c.id}">مدیریت پرونده</a></td>
+      </tr>`;
     }).join('');
+    listEl.innerHTML = `
+      <div class="cl-wrap"><table class="cl-table">
+        <thead><tr><th>نام</th><th>تماس</th><th>کد ملی</th><th>حیوانات</th><th>مراجعه بعدی</th><th>وضعیت</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>`;
   }
 
   async function init() {

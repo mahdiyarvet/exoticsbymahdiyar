@@ -9,7 +9,7 @@ mkdirSync(OUT_DIR, { recursive: true });
 
 // species: [slug, search query on Commons]
 const SPECIES = [
-  ['tiger-salamander', 'Ambystoma tigrinum'],
+  ['water-monitor', 'Varanus salvator'],
 ];
 
 const GOOD_LICENSE = /^(cc0|public domain|pd|cc by( |-)?\d|cc by-sa( |-)?\d)/i;

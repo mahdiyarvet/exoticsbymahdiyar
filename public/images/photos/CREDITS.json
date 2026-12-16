@@ -823,5 +823,20 @@
     "title": "File:Brown pet mouse.jpg",
     "license": "CC BY-SA 3.0",
     "artist": "Tiia Monto"
+  },
+  "gerbil-1.jpg": {
+    "title": "File:Mongolische Rennmaus.JPG",
+    "license": "CC BY-SA 3.0",
+    "artist": "Graph dracula"
+  },
+  "gerbil-2.jpg": {
+    "title": "File:Meriones unguiculatus (wild).jpg",
+    "license": "Public domain",
+    "artist": "Alastair Rae from London, United Kingdom"
+  },
+  "gerbil-3.jpg": {
+    "title": "File:Mongolian Gerbil Mongolische Wüstenrennmaus (137583113).jpeg",
+    "license": "CC BY 3.0",
+    "artist": "Matthias"
   }
 }

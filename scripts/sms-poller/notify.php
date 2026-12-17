@@ -14,10 +14,12 @@ function logline($file, $msg) {
 }
 
 function http_json($url, $headers, $body, $timeout = 20) {
+    $json = json_encode($body, JSON_UNESCAPED_UNICODE);
+    if ($json === false) { return [0, '', 'json_encode failed: ' . json_last_error_msg()]; }
     $ch = curl_init($url);
     curl_setopt_array($ch, [
         CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => json_encode($body, JSON_UNESCAPED_UNICODE),
+        CURLOPT_POSTFIELDS => $json,
         CURLOPT_HTTPHEADER => array_merge(['Content-Type: application/json'], $headers),
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT => $timeout,
@@ -30,7 +32,7 @@ function http_json($url, $headers, $body, $timeout = 20) {
     return [$code, $out, $err];
 }
 
-function fa_digits($s) { return strtr($s, '0123456789', '۰۱۲۳۴۵۶۷۸۹'); }
+function fa_digits($s) { return strtr($s, ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']); }
 
 // only one run at a time
 $lock = fopen(__DIR__ . '/.lock', 'c');
@@ -68,6 +70,6 @@ foreach ($rows as $r) {
         logline($logFile, "sent id {$r['id']} to " . substr($phone, 0, 4) . '***' . substr($phone, -2) . " rec {$j['recId']}");
     } else {
         // not marked: will be retried on the next run (pending list only keeps bookings from the last 2 days)
-        logline($logFile, "send failed id {$r['id']}: http $c $e " . substr((string)$o, 0, 120));
+        logline($logFile, "send failed id {$r['id']}: http $c $e " . substr((string)$o, 0, 700));
     }
 }

@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import '../styles/record-sheet.css';
 ---
 <Base
   title="پرونده من"
@@ -46,9 +47,7 @@ import Base from '../layouts/Base.astro';
           </div>
         </div>
 
-        <div id="allergy-banner" class="allergy-banner" hidden>
-          ⚠️ هشدار آلرژی/حساسیت دارویی: <strong id="allergy-text"></strong>
-        </div>
+        <div id="allergy-banner" class="rs-allergy" role="note" hidden></div>
 
         <section class="overview-grid" aria-label="خلاصه پرونده">
           <article class="overview-card next-visit-card">
@@ -70,18 +69,38 @@ import Base from '../layouts/Base.astro';
         </section>
 
         <nav class="record-tabs" aria-label="بخش‌های پرونده">
-          <a href="#timeline" class="active">نمای کلی</a>
-          <a href="#timeline">سوابق پزشکی</a>
-          <a href="#timeline">نسخه‌ها</a>
-          <a href="#timeline">فایل‌ها</a>
+          <a href="#profile-section" class="active">پروفایل</a>
+          <a href="#soap-section">ویزیت‌ها</a>
+          <a href="#timeline">جدول زمانی</a>
+          <a href="#owner-section">مشخصات من</a>
         </nav>
+
+        <section class="record-section" id="profile-section">
+          <h2>پروفایل کامل حیوان</h2>
+          <div class="rs-sheet-wrap"><table class="rs-sheet"><tbody id="profile-sheet"></tbody></table></div>
+        </section>
+
+        <section class="record-section" id="soap-section">
+          <h2>تاریخچه ویزیت‌ها</h2>
+          <p class="section-hint">شرح حال (S)، یافته‌های معاینه (O)، ارزیابی (A) و برنامه درمان (P) هر ویزیت.</p>
+          <div id="soap-list"><p class="rs-none">در حال بارگذاری...</p></div>
+        </section>
 
         <section class="record-section timeline-section" id="timeline">
           <h2>جدول زمانی پرونده</h2>
           <p class="section-hint">آخرین ویزیت‌ها، نسخه‌ها، نتایج و فایل‌هایی که دامپزشک با شما به اشتراک گذاشته است.</p>
-          <div id="timeline-list" class="notes-list">
-            <p class="portal-empty-item">هنوز چیزی ثبت نشده است.</p>
+          <p id="timeline-empty" class="rs-none">هنوز چیزی ثبت نشده است.</p>
+          <div class="rs-sheet-wrap" id="timeline-wrap" hidden>
+            <table class="rs-log">
+              <thead><tr><th>تاریخ</th><th>نوع</th><th>جزئیات</th></tr></thead>
+              <tbody id="timeline-list"></tbody>
+            </table>
           </div>
+        </section>
+
+        <section class="record-section" id="owner-section">
+          <h2>مشخصات صاحب حیوان</h2>
+          <div class="rs-sheet-wrap"><table class="rs-sheet"><tbody id="owner-sheet"></tbody></table></div>
         </section>
 
         <section class="record-section record-section-muted viewer-notice">
@@ -499,6 +518,7 @@ import Base from '../layouts/Base.astro';
 
 <script>
   import { supabase } from '../lib/supabase.js';
+  import { renderProfileSheet, renderOwnerSheet, renderAllergyBanner, renderSoapHistory } from '../lib/record-sheet';
 
   const el = (id: string) => document.getElementById(id) as HTMLElement;
 
@@ -522,6 +542,16 @@ import Base from '../layouts/Base.astro';
   let currentClient: any = null;
   let pets: any[] = [];
   let activePetId: number | null = null;
+  let latestWeightText = '';
+
+  function renderProfile() {
+    const pet = pets.find((p) => p.id === activePetId);
+    if (pet) el('profile-sheet').innerHTML = renderProfileSheet(pet, { latestWeight: latestWeightText });
+  }
+
+  function logRow(type: string, date: string, detail: string) {
+    return `<tr><td class="rs-nowrap">${date}</td><td><span class="rs-tag rs-tag-on">${esc(type)}</span></td><td>${detail}</td></tr>`;
+  }
 
   function renderPetsBar() {
     const bar = el('pets-bar');
@@ -551,12 +581,8 @@ import Base from '../layouts/Base.astro';
       ? relativeVisitDate(pet.next_visit_date)
       : 'زمان مراجعه بعدی هنوز ثبت نشده است';
 
-    if (pet.allergies) {
-      el('allergy-text').textContent = pet.allergies;
-      el('allergy-banner').hidden = false;
-    } else {
-      el('allergy-banner').hidden = true;
-    }
+    renderAllergyBanner(el('allergy-banner'), pet.allergies);
+    renderProfile();
 
   }
 
@@ -597,10 +623,14 @@ import Base from '../layouts/Base.astro';
     if (!weights.length) {
       chart.innerHTML = '<span class="chart-empty">هنوز وزنی ثبت نشده است</span>';
       el('summary-weight').textContent = 'ثبت نشده';
+      latestWeightText = '';
+      renderProfile();
       return;
     }
     const latest = weights[weights.length - 1];
     el('summary-weight').textContent = `${latest.value.toLocaleString('fa-IR')} گرم`;
+    latestWeightText = `${latest.value.toLocaleString('fa-IR')} گرم (${new Date(latest.date).toLocaleDateString('fa-IR')})`;
+    renderProfile();
     const min = Math.min(...weights.map((point) => point.value));
     const max = Math.max(...weights.map((point) => point.value));
     const range = Math.max(max - min, max * .08, 1);
@@ -655,6 +685,7 @@ import Base from '../layouts/Base.astro';
     type Entry = { sortKey: string; html: string };
     const entries: Entry[] = [];
     renderWeightChart(medical ?? []);
+    el('soap-list').innerHTML = renderSoapHistory(visits ?? []);
     const visibleRecords = (visits?.length ?? 0) + (notes?.length ?? 0) + (medical?.length ?? 0) + (files?.length ?? 0);
     el('summary-status').textContent = visibleRecords ? 'در حال پیگیری' : 'پرونده فعال';
     el('summary-status-caption').textContent = visibleRecords
@@ -670,13 +701,13 @@ import Base from '../layouts/Base.astro';
       ].filter(Boolean).join('<br/>');
       entries.push({
         sortKey: `${v.visit_date}T00:00:00_v${v.id}`,
-        html: `<div class="note-item"><div><span class="badge">ویزیت</span> ${formatDate(v.visit_date)}</div><div class="item-meta">${parts || '—'}</div></div>`,
+        html: logRow('ویزیت', formatDate(v.visit_date), parts || '<span class="rs-empty">ثبت نشده</span>'),
       });
     }
     for (const n of notes ?? []) {
       entries.push({
         sortKey: `${n.created_at}_n${n.id}`,
-        html: `<div class="note-item"><div><span class="badge">یادداشت</span> ${formatDate(n.created_at)}</div><div class="item-meta">${esc(n.note)}</div></div>`,
+        html: logRow('یادداشت', formatDate(n.created_at), esc(n.note)),
       });
     }
     for (const m of medical ?? []) {
@@ -684,24 +715,23 @@ import Base from '../layouts/Base.astro';
       const detail = [valParts, m.note ? esc(m.note) : ''].filter(Boolean).join('<br/>');
       entries.push({
         sortKey: `${m.record_date}T00:00:00_m${m.id}`,
-        html: `<div class="note-item"><div><span class="badge">${esc(MEDICAL_TYPE_LABELS[m.record_type] ?? m.record_type)}</span> ${formatDate(m.record_date)}</div><div class="item-meta">${detail || '—'}</div></div>`,
+        html: logRow(MEDICAL_TYPE_LABELS[m.record_type] ?? m.record_type, formatDate(m.record_date), detail || '<span class="rs-empty">ثبت نشده</span>'),
       });
     }
     for (const f of files ?? []) {
       const { data: signed } = await supabase.storage.from('client-files').createSignedUrl(f.storage_path, 60 * 5);
       entries.push({
         sortKey: `${f.uploaded_at}_f${f.id}`,
-        html: `<div class="note-item"><div><span class="badge">فایل</span> ${formatDate(f.uploaded_at)}</div><div class="item-meta"><a href="${signed?.signedUrl ?? '#'}" target="_blank" rel="noopener">${esc(f.original_filename)}</a>${f.description ? ' - ' + esc(f.description) : ''}</div></div>`,
+        html: logRow('فایل', formatDate(f.uploaded_at), `<a href="${signed?.signedUrl ?? '#'}" target="_blank" rel="noopener">${esc(f.original_filename)}</a>${f.description ? '<br/>' + esc(f.description) : ''}`),
       });
     }
 
     entries.sort((a, b) => (a.sortKey < b.sortKey ? 1 : -1));
 
     const wrap = el('timeline-list');
-    if (!entries.length) {
-      wrap.innerHTML = '<p class="portal-empty-item">هنوز چیزی ثبت نشده است.</p>';
-      return;
-    }
+    el('timeline-empty').hidden = entries.length > 0;
+    el('timeline-wrap').hidden = entries.length === 0;
+    if (!entries.length) return;
     wrap.innerHTML = entries.map((e) => e.html).join('');
   }
 
@@ -729,12 +759,13 @@ import Base from '../layouts/Base.astro';
   }
 
   function renderLocalPreview() {
-    currentClient = { id: 0, full_name: 'سارا احمدی' };
+    currentClient = { id: 0, full_name: 'سارا احمدی', phone: '۰۹۱۲ ۳۴۵ ۶۷۸۹', email: '', national_id: '', address: '', status: 'active', created_at: '2026-04-12T10:00:00Z' };
     const pet = {
       id: 0, name: 'آریو', species_breed: 'اژدهای ریش‌دار', sex: 'male',
       birth_date: '2024-05-10', microchip_band: 'EX-1402-031',
       allergies: 'حساسیت احتمالی به انروفلوکساسین',
       next_visit_date: new Date(Date.now() + 9 * 86400000).toISOString().slice(0, 10),
+      color_markings: 'نارنجی و کرم', diet: 'جیرجیرک و سبزیجات برگ‌دار', created_at: '2026-04-12T10:00:00Z',
     };
     pets = [pet];
     activePetId = pet.id;
@@ -742,6 +773,7 @@ import Base from '../layouts/Base.astro';
     el('portal-content').hidden = false;
     el('portal-name').textContent = currentClient.full_name;
     el('viewer-avatar').textContent = 'س';
+    el('owner-sheet').innerHTML = renderOwnerSheet(currentClient);
     renderPetsBar();
     el('pet-record').hidden = false;
     renderPetHeader(pet);
@@ -753,13 +785,18 @@ import Base from '../layouts/Base.astro';
       record_type: 'weight', record_date: `2026-${String(index + 4).padStart(2, '0')}-12`, value: String(value),
     }));
     renderWeightChart(weights);
+    el('soap-list').innerHTML = renderSoapHistory([
+      { id: 2, visit_date: '2026-09-11', subjective: 'کاهش اشتها از یک هفته قبل', objective: 'پوسته‌ریزی خفیف پشتی', assessment: 'درماتیت خفیف', plan: 'افزایش رطوبت محیط، حمام آب ولرم' },
+      { id: 1, visit_date: '2026-04-12', subjective: 'معاینه دوره‌ای', objective: 'وضعیت بدنی مطلوب', assessment: '', plan: '' },
+    ]);
     el('summary-status').textContent = 'در حال پیگیری';
     el('summary-status-caption').textContent = '۴ مورد با شما به اشتراک گذاشته شده است';
+    el('timeline-empty').hidden = true;
+    el('timeline-wrap').hidden = false;
     el('timeline-list').innerHTML = [
-      '<div class="note-item"><div><span class="badge">ویزیت</span> ۱۴۰۵/۶/۲۰</div><div class="item-meta"><b>معاینه عمومی</b><br>وضعیت عمومی پایدار؛ اشتها و فعالیت طبیعی</div></div>',
-      '<div class="note-item"><div><span class="badge">تشخیص</span> ۱۴۰۵/۶/۲۰</div><div class="item-meta"><b>درماتیت خفیف</b><br>اصلاح شرایط محیطی و پایش پوست</div></div>',
-      '<div class="note-item"><div><span class="badge">وزن</span> ۱۴۰۵/۶/۱۸</div><div class="item-meta"><b>۴۲۰ گرم</b><br>در محدوده مورد انتظار</div></div>',
-      '<div class="note-item"><div><span class="badge">نسخه</span> ۱۴۰۵/۵/۲۱</div><div class="item-meta"><b>مکمل کلسیم و ویتامین D3</b><br>طبق دستور دامپزشک</div></div>',
+      logRow('ویزیت', '۱۴۰۵/۶/۲۰', '<b>S:</b> کاهش اشتها<br/><b>A:</b> درماتیت خفیف'),
+      logRow('وزن', '۱۴۰۵/۶/۱۸', '۴۲۰ گرم'),
+      logRow('نسخه', '۱۴۰۵/۵/۲۱', 'مکمل کلسیم و ویتامین D3 — طبق دستور دامپزشک'),
     ].join('');
     (el('logout-btn') as HTMLButtonElement).disabled = true;
     el('logout-btn').setAttribute('title', 'حالت پیش‌نمایش محلی');
@@ -794,6 +831,7 @@ import Base from '../layouts/Base.astro';
     el('portal-content').hidden = false;
     el('portal-name').textContent = client.full_name;
     el('viewer-avatar').textContent = String(client.full_name || 'م').trim().charAt(0) || 'م';
+    el('owner-sheet').innerHTML = renderOwnerSheet(client);
 
     await loadPets();
   }

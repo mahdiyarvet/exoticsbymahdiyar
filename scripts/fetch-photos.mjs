@@ -14,7 +14,7 @@ const SPECIES = [
 
 const GOOD_LICENSE = /^(cc0|public domain|pd|cc by( |-)?\d|cc by-sa( |-)?\d)/i;
 const BAD_NAME = /logo|map|distribution|skull|skeleton|diagram|icon|taxonom|locations?\b|range\b|drawing|illustration|clipart|flag|coat of arms|stamp|mating|\bcuy\b|prepara|bloeme|manuscript|codex|miniature|engraving|woodcut|etching|painting|artwork|\bmeal\b|\bdish\b|dinner|cuisine|recipe|slaughter|butcher|\bskin(ned|ning)?\b/i;
-const UA = 'exoticsbymahdiyar.ir photo-fetch/1.0 (https://exoticsbymahdiyar.ir; m.ramzgooyan@gmail.com)';
+const UA = 'exoticsbymahdiyar.ir photo-fetch/1.0 (https://exoticsbymahdiyar.ir)';
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 
 async function api(params) {

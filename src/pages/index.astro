@@ -9,30 +9,15 @@ const articles = (await getCollection('articles', ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
   .filter((a) => a.data.cover && isPhotographicCover(a.data.cover))
   .slice(0, 6);
-
-// Collage tiles: [slug, alt, grid-area]
-const tiles = [
-  ['macaw-3', 'طوطی ماکائو آبی و طلایی', 'a'],
-  ['chameleon-2', 'آفتاب‌پرست میان برگ‌ها', 'b'],
-  ['iguana-3', 'ایگوانای سبز', 'c'],
-  ['bearded-dragon-1', 'اژدهای ریشو', 'd'],
-  ['hedgehog-2', 'جوجه‌تیغی', 'e'],
-  ['corn-snake-3', 'مار کورن اسنیک', 'f'],
-  ['leopard-gecko-3', 'گکوی پلنگی', 'g'],
-  ['red-eared-slider-3', 'لاک‌پشت گوش‌قرمز', 'h'],
-];
 ---
 
 <Base title="دامپزشک اگزوتیک، خزندگان و پرندگان" description="دامپزشک اگزوتیک و خزندگان؛ ویزیت آنلاین رایگان و رزرو نوبت حضوری با دکتر مهدیار رمزگویان، دامپزشک باغ پرندگان تهران. خزندگان، پرندگان زینتی و پستانداران کوچک.">
   <section class="hero" aria-labelledby="home-title">
-    <div class="hero-collage" aria-hidden="true">
-      {tiles.map(([slug, alt, area], i) => (
-        <picture class={`tile tile--${area}`}>
-          <source srcset={`/images/photos/${slug}.webp`} type="image/webp" />
-          <img src={`/images/photos/${slug}.jpg`} alt="" width="1200" height="800" loading={i < 4 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
-        </picture>
-      ))}
-    </div>
+    <picture class="hero-photo" aria-hidden="true">
+      <source media="(max-width: 620px), (max-width: 1100px) and (orientation: portrait)" srcset="/images/hero/home-mobile.webp" type="image/webp" />
+      <source srcset="/images/hero/home-1280.webp 1280w, /images/hero/home-1920.webp 1920w" sizes="100vw" type="image/webp" />
+      <img src="/images/hero/home-1280.jpg" alt="" width="1280" height="720" fetchpriority="high" decoding="sync" />
+    </picture>
     <div class="hero-veil" aria-hidden="true"></div>
 
     <div class="hero-content">
@@ -83,27 +68,19 @@ const tiles = [
 </Base>
 
 <style>
-  /* ---------- hero: full-width, full-height collage ---------- */
+  /* ---------- hero: full-width, full-height photo ---------- */
   .hero {
     position: relative; isolation: isolate; overflow: hidden;
     min-height: calc(100vh - 78px); min-height: calc(100svh - 78px);
     display: grid; place-items: center; padding: 56px 20px 96px;
   }
-  .hero-collage {
-    position: absolute; inset: 0; z-index: -2; display: grid; gap: 3px; background: #14170b;
-    grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr);
-    grid-template-areas: "a a b c" "d e f c" "g g h h";
-  }
-  .tile { display: block; overflow: hidden; min-height: 0; }
-  .tile img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.04); filter: saturate(1.05); }
-  .tile--a { grid-area: a; } .tile--b { grid-area: b; } .tile--c { grid-area: c; } .tile--d { grid-area: d; }
-  .tile--e { grid-area: e; } .tile--f { grid-area: f; } .tile--g { grid-area: g; } .tile--h { grid-area: h; }
-  .tile--a img { object-position: 30% 30%; } .tile--c img { object-position: 60% 40%; } .tile--g img { object-position: 40% 55%; }
+  .hero-photo { display: block; position: absolute; inset: 0; z-index: -2; background: #14170b; }
+  .hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 12%; display: block; }
   .hero-veil {
     position: absolute; inset: 0; z-index: -1;
     background:
-      radial-gradient(ellipse 70% 60% at 50% 46%, rgba(20,23,11,.82) 0%, rgba(20,23,11,.58) 55%, rgba(20,23,11,.34) 100%),
-      linear-gradient(to bottom, rgba(20,23,11,.45) 0%, rgba(20,23,11,0) 22%, rgba(20,23,11,0) 70%, #202313 100%);
+      radial-gradient(ellipse 48% 46% at 50% 44%, rgba(20,23,11,.62) 0%, rgba(20,23,11,.3) 60%, rgba(20,23,11,0) 100%),
+      linear-gradient(to bottom, rgba(20,23,11,.3) 0%, rgba(20,23,11,0) 20%, rgba(20,23,11,0) 78%, #202313 100%);
   }
   .hero-content { width: min(860px, 100%); text-align: center; }
   .hero-kicker {
@@ -154,8 +131,6 @@ const tiles = [
   @media (max-width: 900px) { .guide-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; } }
   @media (max-width: 620px) {
     .hero { padding: 36px 16px 88px; min-height: calc(100svh - 70px); }
-    .hero-collage { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 1fr); grid-template-areas: "a a" "b c" "d e" "f g"; }
-    .tile--h { display: none; }
     .home-choices { grid-template-columns: 1fr; gap: 12px; margin-top: 28px; }
     .choice { min-height: 112px; padding: 20px 18px; }
     .guide-grid { grid-template-columns: 1fr; }

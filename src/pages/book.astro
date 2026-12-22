@@ -42,6 +42,10 @@ const waText = encodeURIComponent('سلام، برای هماهنگی زمان �
 
     <!-- booking -->
     <h2 class="bk-h2" id="reserve">رزرو نوبت</h2>
+    <div class="bk-morning" role="note">
+      <p class="bk-morning-title">صبح‌ها در کلینیک باغ پرندگان هستم</p>
+      <p>در حال حاضر آنجا پذیرش مراجعه‌کننده از بیرون مجموعه نداریم. هر زمان امکان مراجعه فراهم شود، همین‌جا اعلام می‌کنم.</p>
+    </div>
     <div id="bk-app" class="bk-app">
       <div id="bk-flow">
         <div class="bk-step">
@@ -157,6 +161,12 @@ const waText = encodeURIComponent('سلام، برای هماهنگی زمان �
     padding: 3px 14px; font-size: 13.5px;
   }
   .bk-includes .muted { font-size: 14px; line-height: 1.9; }
+
+  .bk-morning {
+    margin-bottom: 18px; text-align: center; background: rgba(196,154,74,.14); border: 2px solid var(--brand);
+    border-radius: var(--radius); padding: clamp(18px, 3vw, 26px); line-height: 1.9; font-size: clamp(1rem, 2vw, 1.15rem);
+  }
+  .bk-morning-title { font-size: clamp(1.35rem, 3.6vw, 1.9rem); font-weight: 800; color: var(--brand-strong); margin-bottom: 8px; }
 
   .bk-app { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: clamp(16px, 3vw, 28px); }
   .bk-step { margin-bottom: 26px; }

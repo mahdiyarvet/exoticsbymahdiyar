@@ -299,7 +299,7 @@ insert into public.booking_hours (clinic_id, weekday, start_time, end_time) valu
   ('miracle', 0, '17:00', '20:00'),
   ('roma',    3, '14:00', '20:00'),
   ('manook',  1, '18:00', '23:00'),
-  ('manook',  2, '16:00', '23:00'),
+  ('manook',  2, '18:00', '23:00'),
   ('manook',  4, '18:00', '23:00'),
   ('manook',  5, '18:00', '23:00');
 

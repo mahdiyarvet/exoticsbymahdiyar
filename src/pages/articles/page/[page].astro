@@ -1,0 +1,13 @@
+---
+import { getCollection } from 'astro:content';
+import ArticleList from '../../../components/ArticleList.astro';
+import { ARTICLES_PER_PAGE } from '../../../lib/pagination.js';
+
+// page 1 lives at /articles/
+export async function getStaticPaths() {
+  const total = (await getCollection('articles', ({ data }) => !data.draft)).length;
+  const pages = Math.ceil(total / ARTICLES_PER_PAGE);
+  return Array.from({ length: Math.max(0, pages - 1) }, (_, i) => ({ params: { page: String(i + 2) } }));
+}
+---
+<ArticleList page={Number(Astro.params.page)} />

@@ -1,0 +1,77 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import { getCategoryByLabel } from '../contentCategories';
+import { ARTICLES_PER_PAGE } from '../lib/pagination.js';
+
+const fa = (d: Date) => d.toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' });
+const items = (await getCollection('articles', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+export interface Props { page: number }
+const { page } = Astro.props;
+const totalPages = Math.max(1, Math.ceil(items.length / ARTICLES_PER_PAGE));
+const pageItems = items.slice((page - 1) * ARTICLES_PER_PAGE, page * ARTICLES_PER_PAGE);
+const pageHref = (n: number) => (n === 1 ? '/articles/' : `/articles/page/${n}/`);
+const num = (n: number) => n.toLocaleString('fa-IR');
+// first, last and the neighbours of the current page; gaps become "…"
+const pageLinks = Array.from({ length: totalPages }, (_, i) => i + 1)
+  .filter((n) => n === 1 || n === totalPages || Math.abs(n - page) <= 1);
+const cats = [...new Set(items.map((i) => i.data.category))];
+
+const listSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'مقالات دامپزشکی اگزوتیک',
+  url: new URL(pageHref(page), Astro.site).href,
+  isPartOf: { '@type': 'WebSite', name: 'اگزوتیک با مهدیار', url: Astro.site?.href },
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: pageItems.map((a, i) => ({
+      '@type': 'ListItem', position: (page - 1) * ARTICLES_PER_PAGE + i + 1,
+      url: new URL(`/articles/${a.id}`, Astro.site).href, name: a.data.title,
+    })),
+  },
+};
+---
+<Base title={page === 1 ? 'مقالات' : `مقالات — صفحه ${num(page)}`} description={`${page === 1 ? '' : `صفحه ${num(page)} از `}مجموعه مقالات علمی و آموزشی دامپزشکی حیوانات اگزوتیک؛ خزندگان، پرندگان و پستانداران، نگارش دکتر مهدیار رمزگویان.`}>
+  <script type="application/ld+json" set:html={JSON.stringify(listSchema)} />
+  <section class="section container">
+    <span class="eyebrow">مقالات</span>
+    <h1>مقالات دامپزشکی اگزوتیک</h1>
+    <p class="muted" style="max-width:60ch;margin-top:8px">راهنماها و مقالات تخصصی درباره‌ی سلامت، تغذیه و نگهداری حیوانات اگزوتیک.</p>
+    {cats.length > 1 && <div class="filters">{cats.map((c) => {
+      const category = getCategoryByLabel(c);
+      return category
+        ? <a class="tag" href={`/category/${category.slug}`}>{c}</a>
+        : <span class="tag">{c}</span>;
+    })}</div>}
+    {items.length === 0
+      ? <p class="empty muted">هنوز مقاله‌ای منتشر نشده. به‌زودی…</p>
+      : <div class="grid grid-3" style="margin-top:28px">{pageItems.map((a) => (
+          <Card href={`/articles/${a.id}`} title={a.data.title} description={a.data.description}
+            cover={a.data.cover} tag={a.data.category} meta={fa(a.data.pubDate)} />))}</div>}
+    {totalPages > 1 && (
+      <nav class="pager" aria-label="صفحه‌های مقالات">
+        {page > 1 && <a class="pager-step" rel="prev" href={pageHref(page - 1)}>→ قبلی</a>}
+        {pageLinks.map((n, i) => (
+          <>
+            {i > 0 && n - pageLinks[i - 1] > 1 && <span class="pager-gap">…</span>}
+            {n === page
+              ? <span class="pager-n is-current" aria-current="page">{num(n)}</span>
+              : <a class="pager-n" href={pageHref(n)} aria-label={`صفحه ${num(n)}`}>{num(n)}</a>}
+          </>
+        ))}
+        {page < totalPages && <a class="pager-step" rel="next" href={pageHref(page + 1)}>بعدی ←</a>}
+      </nav>
+    )}
+  </section>
+</Base>
+<style>.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.empty{padding:60px 0;text-align:center}
+.pager{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:40px}
+.pager a,.pager-n{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);font-weight:600}
+.pager a:hover{border-color:var(--brand)}
+.pager-n.is-current{background:var(--brand);border-color:var(--brand);color:#202313}
+.pager-gap{color:var(--text-muted)}
+</style>

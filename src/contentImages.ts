@@ -30,7 +30,7 @@ const fallbackImages = [
   '/images/photos/ferret-1.jpg',
   '/images/photos/axolotl-3.jpg',
   '/images/photos/hognose-snake-3.jpg',
-  '/images/photos/guinea-pig-3.jpg',
+  '/images/photos/guinea-pig-2.jpg',
 ];
 
 const stableHash = (value: string) =>

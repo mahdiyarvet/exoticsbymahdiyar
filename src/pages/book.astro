@@ -16,42 +16,12 @@ const waText = encodeURIComponent('سلام، برای هماهنگی زمان �
     <span class="eyebrow">نوبت حضوری</span>
     <h1>رزرو آنلاین نوبت ویزیت حضوری</h1>
     <p class="lead muted">
-      محل ویزیت و روز را انتخاب کن، یکی از زمان‌های خالی ۳۰ دقیقه‌ای را بردار و اطلاعات حیوانت را وارد کن؛ نوبت همان لحظه ثبت می‌شود.
+      محل ویزیت و روز را انتخاب کن، یکی از زمان‌های خالی ۳۰ دقیقه‌ای را بردار و اطلاعات حیوانت را وارد کن؛ نوبت همان لحظه ثبت می‌شود.{' '}
+      <a class="bk-prices-link" href="#prices">تعرفه‌ی ویزیت‌ها ↓</a>
     </p>
 
     <div class="bk-note">
       ⚠️ برای موارد <b>اورژانسی</b> (بی‌حالی شدید، مشکل تنفسی، خونریزی) منتظر نوبت نمان؛ مستقیم تماس بگیر یا به نزدیک‌ترین کلینیک مراجعه کن.
-    </div>
-
-    <!-- prices -->
-    <h2 class="bk-h2">تعرفه‌ی ویزیت</h2>
-    <h3 class="bk-price-group">کلینیک میراکل و بیمارستان مانوک</h3>
-    <div class="bk-prices">
-      {flatClinics.map((c) => (
-        <div class="bk-price">
-          <h3>{c.name}</h3>
-          <p class="muted">برای همه‌ی حیوانات</p>
-          <strong>{formatPrice(c.flatPrice)}</strong>
-        </div>
-      ))}
-    </div>
-    <h3 class="bk-price-group">کلینیک شخصی روما (نیاوران)</h3>
-    <p class="bk-price-note muted">این قیمت‌ها فقط برای ویزیت در کلینیک روما است.</p>
-    <div class="bk-prices">
-      {CATEGORIES.map((c) => (
-        <div class="bk-price">
-          <h3>{c.label}</h3>
-          <p class="muted">{c.examples}</p>
-          <strong>{formatPrice(c.price)}</strong>
-        </div>
-      ))}
-    </div>
-    <div class="bk-includes">
-      <p><b>هزینه‌های بالا مربوط به ویزیت کامل است و شامل:</b></p>
-      <ul>
-        {VISIT_INCLUDES.map((i) => <li>{i}</li>)}
-      </ul>
-      <p class="muted">{TARIFF_NOTE}</p>
     </div>
 
     <!-- booking -->
@@ -135,6 +105,37 @@ const waText = encodeURIComponent('سلام، برای هماهنگی زمان �
       <div id="bk-done" class="bk-done" hidden></div>
     </div>
 
+    <!-- prices -->
+    <h2 class="bk-h2" id="prices">تعرفه‌ی ویزیت</h2>
+    <h3 class="bk-price-group">کلینیک میراکل و بیمارستان مانوک</h3>
+    <div class="bk-prices">
+      {flatClinics.map((c) => (
+        <div class="bk-price">
+          <h3>{c.name}</h3>
+          <p class="muted">برای همه‌ی حیوانات</p>
+          <strong>{formatPrice(c.flatPrice)}</strong>
+        </div>
+      ))}
+    </div>
+    <h3 class="bk-price-group">کلینیک شخصی روما (نیاوران)</h3>
+    <p class="bk-price-note muted">این قیمت‌ها فقط برای ویزیت در کلینیک روما است.</p>
+    <div class="bk-prices">
+      {CATEGORIES.map((c) => (
+        <div class="bk-price">
+          <h3>{c.label}</h3>
+          <p class="muted">{c.examples}</p>
+          <strong>{formatPrice(c.price)}</strong>
+        </div>
+      ))}
+    </div>
+    <div class="bk-includes">
+      <p><b>هزینه‌های بالا مربوط به ویزیت کامل است و شامل:</b></p>
+      <ul>
+        {VISIT_INCLUDES.map((i) => <li>{i}</li>)}
+      </ul>
+      <p class="muted">{TARIFF_NOTE}</p>
+    </div>
+
     <!-- track / cancel -->
     <h2 class="bk-h2" id="track">پیگیری یا لغو نوبت</h2>
     <form class="bk-track" id="bk-track-form">
@@ -158,6 +159,8 @@ const waText = encodeURIComponent('سلام، برای هماهنگی زمان �
     border-radius: var(--radius-sm); padding: 14px 18px; line-height: 1.8; font-size: 15px;
   }
   .bk-prices { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  #prices { scroll-margin-top: 90px; }
+  .bk-prices-link { color: var(--brand-strong); font-weight: 600; white-space: nowrap; }
   .bk-price-group { font-size: 17px; margin: 24px 0 12px; }
   .bk-price-note { font-size: 14px; margin: -6px 0 12px; }
   .bk-price {

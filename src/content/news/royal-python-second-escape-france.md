@@ -2,7 +2,7 @@
 title: "فرار دوباره‌ی یک پیتون رویال خانگی در فرانسه؛ یادآوری اهمیت امنیت ترازیوم"
 description: "ماری پیتون رویال به‌نام کلئوپاتر برای دومین بار از آپارتمان صاحبش در شهر سنت فرانسه گریخت؛ ماجرایی که بار دیگر بر ضرورت قفسه‌های ایمن برای مارهای خانگی و پیامدهای قانونی فرار آن‌ها تأکید می‌کند."
 pubDate: 2026-08-28
-cover: "/images/ball-python-1.jpg"
+cover: "/images/photos/ball-python-1.jpg"
 category: "خزندگان"
 source: "The Connexion"
 sourceUrl: "https://www.connexionfrance.com/news/royal-python-on-the-loose-in-west-of-france/809237"

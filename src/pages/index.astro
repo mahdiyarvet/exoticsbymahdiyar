@@ -9,6 +9,19 @@ const articles = (await getCollection('articles', ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
   .filter((a) => a.data.cover && isPhotographicCover(a.data.cover))
   .slice(0, 6);
+
+// [landing page, label, photo]
+const animals = [
+  ['parrot-vet', 'طوطی', 'african-grey-2'],
+  ['budgerigar-vet', 'مرغ عشق', 'budgerigar-2'],
+  ['bird-vet', 'پرندگان دیگر', 'cockatiel-1'],
+  ['snake-vet', 'مار', 'corn-snake-2'],
+  ['turtle-vet', 'لاک‌پشت', 'hermanns-tortoise-1'],
+  ['bearded-dragon-vet', 'اژدهای ریشو', 'bearded-dragon-2'],
+  ['reptile-vet', 'خزندگان دیگر', 'iguana-1'],
+  ['rabbit-vet', 'خرگوش', 'rabbit-1'],
+  ['exotic-vet', 'حیوانات دیگر', 'hedgehog-2'],
+];
 ---
 
 <Base title="دامپزشک اگزوتیک، خزندگان و پرندگان" description="دامپزشک اگزوتیک و خزندگان؛ ویزیت آنلاین رایگان و رزرو نوبت حضوری با دکتر مهدیار رمزگویان، دامپزشک باغ پرندگان تهران. خزندگان، پرندگان زینتی و پستانداران کوچک.">
@@ -37,10 +50,23 @@ const articles = (await getCollection('articles', ({ data }) => !data.draft))
       </div>
     </div>
 
-    <a class="scroll-hint" href="#guides" aria-label="مشاهده مقالات">
-      <span>جدیدترین راهنماها</span>
+    <a class="scroll-hint" href="#animals" aria-label="انتخاب نوع حیوان">
+      <span>حیوانت چیست؟</span>
       <i aria-hidden="true">↓</i>
     </a>
+  </section>
+
+  <section class="animals container" id="animals" aria-labelledby="animals-title">
+    <h2 id="animals-title">حیوانت چیست؟</h2>
+    <p class="animals-sub">انتخابش کن تا خدمات و راهنمای مخصوص خودش را ببینی.</p>
+    <div class="animal-grid">
+      {animals.map(([slug, label, photo]) => (
+        <a class="animal" href={`/${slug}/`}>
+          <img src={photoWebp(`/images/photos/${photo}.jpg`, { thumb: true })} alt="" width="520" height="340" loading="lazy" decoding="async" />
+          <span>{label}</span>
+        </a>
+      ))}
+    </div>
   </section>
 
   <section class="guides container" id="guides" aria-labelledby="guides-title">
@@ -110,6 +136,20 @@ const articles = (await getCollection('articles', ({ data }) => !data.draft))
   @keyframes nudge { 0%,100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
   @media (prefers-reduced-motion: reduce) { .scroll-hint i { animation: none; } }
 
+  /* ---------- animal picker ---------- */
+  .animals { padding-block: 56px 24px; scroll-margin-top: 60px; }
+  .animals h2 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); }
+  .animals-sub { margin-top: 6px; color: var(--text-muted); }
+  .animal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+  .animal { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid var(--border); aspect-ratio: 16 / 9; background: #30351f; }
+  .animal img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+  .animal span {
+    position: absolute; inset: auto 0 0; padding: 34px 16px 12px; color: #fff3d6; font-weight: 700; font-size: 17px;
+    background: linear-gradient(to top, rgba(20,23,11,.92), rgba(20,23,11,0));
+  }
+  .animal:hover, .animal:focus-visible { border-color: var(--brand); }
+  .animal:hover img { transform: scale(1.06); }
+
   /* ---------- guides ---------- */
   .guides { padding-block: 40px 72px; }
   .guides-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
@@ -134,5 +174,9 @@ const articles = (await getCollection('articles', ({ data }) => !data.draft))
     .home-choices { grid-template-columns: 1fr; gap: 12px; margin-top: 28px; }
     .choice { min-height: 112px; padding: 20px 18px; }
     .guide-grid { grid-template-columns: 1fr; }
+    .animals { padding-top: 40px; }
+    .animal-grid { gap: 8px; }
+    .animal { aspect-ratio: 1; border-radius: 12px; }
+    .animal span { padding: 28px 6px 8px; font-size: 13px; text-align: center; }
   }
 </style>

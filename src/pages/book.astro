@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import { WHATSAPP_NUMBER, TELEGRAM_USER } from '../lib/contact.js';
 import { CLINICS, CATEGORIES, VISIT_INCLUDES, TARIFF_NOTE, formatPrice, hoursSummary } from '../data/booking.js';
 
+const flatClinics = CLINICS.filter((c) => c.flatPrice);
+
 const waText = encodeURIComponent('سلام، برای هماهنگی زمان نوبت حضوری پیام می‌دهم.');
 ---
 
@@ -23,6 +25,18 @@ const waText = encodeURIComponent('سلام، برای هماهنگی زمان �
 
     <!-- prices -->
     <h2 class="bk-h2">تعرفه‌ی ویزیت</h2>
+    <h3 class="bk-price-group">کلینیک میراکل و بیمارستان مانوک</h3>
+    <div class="bk-prices">
+      {flatClinics.map((c) => (
+        <div class="bk-price">
+          <h3>{c.name}</h3>
+          <p class="muted">برای همه‌ی حیوانات</p>
+          <strong>{formatPrice(c.flatPrice)}</strong>
+        </div>
+      ))}
+    </div>
+    <h3 class="bk-price-group">کلینیک شخصی روما (نیاوران)</h3>
+    <p class="bk-price-note muted">این قیمت‌ها فقط برای ویزیت در کلینیک روما است.</p>
     <div class="bk-prices">
       {CATEGORIES.map((c) => (
         <div class="bk-price">
@@ -33,7 +47,7 @@ const waText = encodeURIComponent('سلام، برای هماهنگی زمان �
       ))}
     </div>
     <div class="bk-includes">
-      <p><b>هزینه‌ی بالا مربوط به ویزیت کامل است و شامل:</b></p>
+      <p><b>هزینه‌های بالا مربوط به ویزیت کامل است و شامل:</b></p>
       <ul>
         {VISIT_INCLUDES.map((i) => <li>{i}</li>)}
       </ul>
@@ -89,7 +103,7 @@ const waText = encodeURIComponent('سلام، برای هماهنگی زمان �
           <label>نوع حیوان *
             <select name="category" required>
               <option value="">انتخاب کنید…</option>
-              {CATEGORIES.map((c) => <option value={c.id}>{c.label} — {formatPrice(c.price)}</option>)}
+              {CATEGORIES.map((c) => <option value={c.id}>{c.label}</option>)}
             </select>
             <span class="bk-hint" id="bk-category-hint"></span>
           </label>
@@ -144,6 +158,8 @@ const waText = encodeURIComponent('سلام، برای هماهنگی زمان �
     border-radius: var(--radius-sm); padding: 14px 18px; line-height: 1.8; font-size: 15px;
   }
   .bk-prices { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .bk-price-group { font-size: 17px; margin: 24px 0 12px; }
+  .bk-price-note { font-size: 14px; margin: -6px 0 12px; }
   .bk-price {
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
     padding: 18px; display: flex; flex-direction: column; gap: 6px;
@@ -257,7 +273,7 @@ const waText = encodeURIComponent('سلام، برای هماهنگی زمان �
   import {
     CLINICS, CATEGORIES, BOOKING_DAYS, STATUS_LABELS,
     tehranNow, addDays, openDays, slotsFor, isBookable,
-    formatDayParts, formatDayLong, formatTime, formatPrice, faDigits, normalizePhone, errorMessage,
+    formatDayParts, formatDayLong, formatTime, formatPrice, priceFor, faDigits, normalizePhone, errorMessage,
   } from '../data/booking.js';
 
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
@@ -342,8 +358,22 @@ const waText = encodeURIComponent('سلام، برای هماهنگی زمان �
     if (level === 'form') form.hidden = true;
   }
 
+  const categorySelect = form.elements.namedItem('category') as HTMLSelectElement;
+
+  // visit prices depend on the chosen clinic
+  function updatePrices() {
+    const clinic = clinicOf(clinicId);
+    for (const o of categorySelect.options) {
+      const c = categoryOf(o.value);
+      if (c) o.textContent = `${c.label} — ${formatPrice(priceFor(clinic, c))}`;
+    }
+    const picked = categoryOf(categorySelect.value);
+    $('bk-category-hint').textContent = picked ? `هزینه‌ی ویزیت کامل: ${formatPrice(priceFor(clinic, picked))}` : '';
+  }
+
   async function selectClinic(id: string) {
     clinicId = id;
+    updatePrices();
     errBox.hidden = true;
     document.querySelectorAll<HTMLElement>('.bk-clinic').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.clinic === id)));
     resetBelow('day');
@@ -389,10 +419,7 @@ const waText = encodeURIComponent('سلام، برای هماهنگی زمان �
     form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
 
-  (form.elements.namedItem('category') as HTMLSelectElement).addEventListener('change', (e) => {
-    const c = categoryOf((e.target as HTMLSelectElement).value);
-    $('bk-category-hint').textContent = c ? `هزینه‌ی ویزیت کامل: ${formatPrice(c.price)}` : '';
-  });
+  categorySelect.addEventListener('change', updatePrices);
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();

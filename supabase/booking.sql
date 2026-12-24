@@ -18,6 +18,9 @@ create table if not exists public.booking_clinics (
   is_active boolean not null default true
 );
 
+-- when set, every visit at this clinic costs this much, whatever the animal
+alter table public.booking_clinics add column if not exists flat_price_toman integer check (flat_price_toman >= 0);
+
 -- weekday follows Postgres/JS convention: 0 = Sunday ... 6 = Saturday
 create table if not exists public.booking_hours (
   clinic_id  text not null references public.booking_clinics(id) on delete cascade,
@@ -174,6 +177,10 @@ begin
     raise exception 'invalid_clinic';
   end if;
 
+  -- clinics with a flat visit price charge the same for every animal
+  select coalesce(c.flat_price_toman, v_price) into v_price
+    from public.booking_clinics c where c.id = p_clinic;
+
   -- at least 60 minutes from now, at most 35 days ahead
   if (p_date + p_time) < v_now + interval '60 minutes'
      or (p_date + p_time) > v_now + interval '35 days' then
@@ -289,6 +296,11 @@ insert into public.booking_clinics (id, name, address) values
   ('roma',    'کلینیک دامپزشکی روما', 'نیاوران، کاشانک، خیابان پورابتهاج، بن‌بست طائی، پلاک ۶، طبقه اول'),
   ('manook',  'بیمارستان دامپزشکی مانوک', 'تهران، خیابان ملاصدرا، بین شیخ بهایی و بلوار شیرازی، پلاک ۱۸۸')
 on conflict (id) do update set name = excluded.name, address = excluded.address;
+
+-- Miracle and Manook: flat price. Roma: per-animal prices from booking_categories.
+update public.booking_clinics
+   set flat_price_toman = case when id in ('miracle', 'manook') then 700000 end
+ where id in ('miracle', 'roma', 'manook');
 
 -- Miracle: Sat, Sun 17-20      Roma: Wed 14-20
 -- Manook:  Tue 16-23, Mon / Thu / Fri 18-23

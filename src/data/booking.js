@@ -15,6 +15,7 @@ export const CLINICS = [
     id: 'miracle',
     name: 'کلینیک میراکل',
     address: 'تهرانپارس، خیابان زفرقندی، پلاک ۹۰، واحد ۱',
+    flatPrice: 700000, // same visit price for every animal
     hours: {
       6: [['17:00', '20:00']], // شنبه
       0: [['17:00', '20:00']], // یکشنبه
@@ -32,6 +33,7 @@ export const CLINICS = [
     id: 'manook',
     name: 'بیمارستان دامپزشکی مانوک',
     address: 'تهران، خیابان ملاصدرا، بین شیخ بهایی و بلوار شیرازی، پلاک ۱۸۸',
+    flatPrice: 700000,
     hours: {
       1: [['18:00', '23:00']], // دوشنبه
       2: [['18:00', '23:00']], // سه‌شنبه
@@ -41,7 +43,7 @@ export const CLINICS = [
   },
 ];
 
-// prices in toman
+// prices in toman; used only for clinics without a flatPrice (currently just Roma)
 export const CATEGORIES = [
   { id: 'bird', label: 'پرندگان', examples: 'انواع پرندگان زینتی و طوطی‌سانان', price: 900000 },
   { id: 'small_rodent', label: 'جوندگان کوچک', examples: 'خرگوش، همستر، خوکچه هندی', price: 900000 },
@@ -102,6 +104,10 @@ export function normalizePhone(value) {
     .replace(/\D/g, '');
   if (x.length === 12 && x.startsWith('98')) x = '0' + x.slice(2);
   return x;
+}
+
+export function priceFor(clinic, category) {
+  return clinic?.flatPrice ?? category.price;
 }
 
 export function formatPrice(toman) {

@@ -138,7 +138,7 @@ import { CLINICS, CATEGORIES } from '../data/booking.js';
   import { supabase } from '../lib/supabase.js';
   import {
     CLINICS, CATEGORIES, STATUS_LABELS, tehranNow, slotsFor,
-    formatDayLong, formatTime, formatPrice, normalizePhone,
+    formatDayLong, formatTime, formatPrice, priceFor, normalizePhone,
   } from '../data/booking.js';
 
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
@@ -293,7 +293,7 @@ import { CLINICS, CATEGORIES } from '../data/booking.js';
         return;
       }
       Object.assign(row, {
-        status: 'confirmed', owner_name: name, phone, category_id: cat.id, price_toman: cat.price,
+        status: 'confirmed', owner_name: name, phone, category_id: cat.id, price_toman: priceFor(CLINICS.find((c) => c.id === row.clinic_id), cat),
         pet_species: String(fd.get('pet_species') || '').trim() || null,
       });
     }

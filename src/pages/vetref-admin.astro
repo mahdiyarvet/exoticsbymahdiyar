@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="فهرست انتظار VetRef" description="ثبت‌نام‌های VetRef" noindex={true}>
+  <section class="section container va">
+    <p id="va-loading" class="muted">در حال بررسی دسترسی…</p>
+    <p id="va-denied" class="muted" hidden>این حساب دسترسی مدیریت ندارد. <a href="/login">بازگشت به ورود</a></p>
+    <div id="va-area" hidden>
+      <h1>فهرست انتظار VetRef</h1>
+      <p id="va-count" class="muted"></p>
+      <div class="va-tools">
+        <button class="btn" id="va-copy" type="button">کپی همه‌ی شماره‌ها</button>
+        <button class="btn btn-ghost" id="va-csv" type="button">دریافت فایل اکسل (CSV)</button>
+      </div>
+      <div class="va-scroll">
+        <table>
+          <thead><tr><th>نام</th><th>موبایل</th><th>ایمیل</th><th>تاریخ ثبت</th></tr></thead>
+          <tbody id="va-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .va-tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+  .va-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+  .va table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+  .va th, .va :global(td) { padding: 12px 14px; text-align: right; border-bottom: 1px solid var(--border); }
+</style>
+
+<script>
+  import { supabase } from '../lib/supabase.js';
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  let rows: any[] = [];
+  const when = (v: string) => new Date(v).toLocaleString('fa-IR', { timeZone: 'Asia/Tehran', dateStyle: 'short', timeStyle: 'short' });
+
+  async function load() {
+    // the API returns at most 1000 rows per request
+    for (;;) {
+      const { data, error } = await supabase.from('vetref_waitlist').select('*').order('id', { ascending: false }).range(rows.length, rows.length + 999);
+      if (error) { $('va-count').textContent = 'خطا در بارگذاری: ' + error.message; return; }
+      rows.push(...data);
+      if (data.length < 1000) break;
+    }
+    $('va-count').textContent = rows.length ? `${rows.length.toLocaleString('fa-IR')} نفر ثبت‌نام کرده‌اند.` : 'هنوز کسی ثبت‌نام نکرده است.';
+    for (const r of rows) {
+      const tr = document.createElement('tr');
+      for (const v of [r.full_name, r.phone, r.email ?? '—', when(r.created_at)]) {
+        const td = document.createElement('td');
+        td.textContent = v;
+        tr.append(td);
+      }
+      $('va-rows').append(tr);
+    }
+  }
+
+  $('va-copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(rows.map((r) => r.phone).join('\n'));
+      $('va-copy').textContent = 'کپی شد ✓';
+    } catch { $('va-copy').textContent = 'کپی نشد؛ از فایل اکسل استفاده کن'; }
+  });
+  $('va-csv').addEventListener('click', () => {
+    // a leading quote stops spreadsheets from running visitor text as a formula
+    const cell = (v: unknown) => `"${String(v ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
+    const csv = '\ufeff' + [['نام', 'موبایل', 'ایمیل', 'تاریخ ثبت'], ...rows.map((r) => [r.full_name, r.phone, r.email, when(r.created_at)])].map((l) => l.map(cell).join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'vetref-waitlist.csv';
+    a.click();
+  });
+
+  async function init() {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) { window.location.href = '/login'; return; }
+    const { data: isAdmin } = await supabase.rpc('is_admin');
+    $('va-loading').hidden = true;
+    if (!isAdmin) { $('va-denied').hidden = false; return; }
+    $('va-area').hidden = false;
+    load();
+  }
+  init();
+</script>

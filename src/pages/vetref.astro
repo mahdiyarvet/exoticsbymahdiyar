@@ -1,0 +1,151 @@
+---
+// Temporary launch list for VetRef. Remove once the real site / app is live.
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="VetRef به‌زودی — ثبت‌نام برای خبر شروع"
+  description="VetRef، ابزار جست‌وجو در رفرنس‌های دامپزشکی، در حال آماده‌سازی است. شماره‌ات را ثبت کن تا به محض آماده شدن سایت و اپلیکیشن با پیامک خبرت کنیم."
+>
+  <section class="section container vr">
+    <span class="eyebrow">به‌زودی</span>
+    <h1><span dir="ltr">VetRef</span> در راه است</h1>
+    <p class="lead muted">
+      ابزار جست‌وجو در رفرنس‌های دامپزشکی، برای دامپزشکان و دانشجویان دامپزشکی.
+      مشخصاتت را ثبت کن تا به محض آماده شدن سایت و اپلیکیشن، برای ثبت‌نام خبرت کنیم.
+    </p>
+
+    <form id="vr-form" class="vr-card" novalidate>
+      <div class="vr-field">
+        <label for="vr-name">نام و نام خانوادگی</label>
+        <input id="vr-name" name="name" type="text" autocomplete="name" maxlength="80" aria-describedby="vr-name-err" />
+        <p class="vr-err" id="vr-name-err" hidden></p>
+      </div>
+      <div class="vr-field">
+        <label for="vr-phone">شماره موبایل</label>
+        <input id="vr-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="09123456789" maxlength="20" aria-describedby="vr-phone-err" />
+        <p class="vr-err" id="vr-phone-err" hidden></p>
+      </div>
+      <div class="vr-field">
+        <label for="vr-email">ایمیل <span class="muted">(اختیاری)</span></label>
+        <input id="vr-email" name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" maxlength="120" aria-describedby="vr-email-err" />
+        <p class="vr-err" id="vr-email-err" hidden></p>
+      </div>
+      <div class="vr-hp" aria-hidden="true"><label>این را خالی بگذار <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+
+      <p id="vr-fail" class="vr-err" role="alert" hidden></p>
+      <button class="btn" type="submit">ثبت</button>
+      <p class="vr-privacy muted">شماره و ایمیلت فقط برای خبررسانی VetRef استفاده می‌شود.</p>
+    </form>
+
+    <div id="vr-done" class="vr-card vr-done" role="status" tabindex="-1" hidden>
+      <span class="vr-check" aria-hidden="true">✓</span>
+      <h2>مشخصاتت ثبت شد</h2>
+      <p>به محض آماده شدن VetRef، به شماره‌ی <b id="vr-done-phone" dir="ltr"></b> پیامک می‌دهیم.</p>
+      <button type="button" class="vr-again" id="vr-edit">شماره اشتباه است؟ دوباره ثبت کن</button>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .vr { max-width: 620px; }
+  .vr .lead { margin-top: 12px; }
+  .vr-card { margin-top: 28px; padding: 26px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .vr-card[hidden] { display: none; }
+  .vr-field { margin-bottom: 18px; }
+  .vr-field label { display: block; margin-bottom: 7px; font-weight: 600; }
+  .vr-field input {
+    width: 100%; min-height: 48px; padding: 10px 14px; font: inherit; font-size: 16px;
+    color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+  }
+  .vr-field input[dir="ltr"] { text-align: left; }
+  .vr-field input:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+  .vr-field input[aria-invalid="true"] { border-color: #ff9b7a; }
+  .vr-err { margin-top: 6px; color: #ffab8f; font-size: 14px; }
+  .vr-card .btn { width: 100%; justify-content: center; min-height: 50px; font-size: 17px; }
+  .vr-card .btn:disabled { opacity: .7; cursor: progress; }
+  .vr-privacy { margin-top: 12px; font-size: 13.5px; text-align: center; }
+  .vr-hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .vr-done { text-align: center; border-color: var(--brand); outline: none; }
+  .vr-done p { margin-top: 10px; }
+  .vr-check { display: inline-grid; place-items: center; width: 56px; height: 56px; margin-bottom: 12px; border-radius: 50%; background: var(--brand); color: #202313; font-size: 28px; font-weight: 700; }
+  .vr-again { margin-top: 16px; min-height: 44px; padding: 0 12px; font: inherit; font-size: 14px; color: var(--text-muted); text-decoration: underline; background: none; border: 0; cursor: pointer; }
+  @media (max-width: 520px) { .vr-card { padding: 20px 16px; } }
+</style>
+
+<script>
+  import { rpc } from '../lib/booking-api.js';
+  import { normalizePhone } from '../data/booking.js';
+
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const form = $('vr-form') as HTMLFormElement;
+  const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  const field = (n: string) => $(`vr-${n}`) as HTMLInputElement;
+
+  function phoneOf(v: string) {
+    const x = normalizePhone(v);
+    if (/^00989\d{9}$/.test(x)) return '0' + x.slice(4);
+    return /^9\d{9}$/.test(x) ? '0' + x : x;
+  }
+
+  const checks: Record<string, (v: string) => string> = {
+    name: (v) => (v.trim().length < 2 ? 'نام و نام خانوادگی‌ات را بنویس.' : ''),
+    phone: (v) => (/^09\d{9}$/.test(phoneOf(v)) ? '' : 'شماره موبایل باید ۱۱ رقم باشد و با ۰۹ شروع شود.'),
+    email: (v) => (!v.trim() || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()) ? '' : 'ایمیل درست نیست؛ مثل name@gmail.com بنویس یا خالی بگذار.'),
+  };
+
+  function show(name: string, msg: string) {
+    const err = $(`vr-${name}-err`);
+    err.textContent = msg;
+    err.hidden = !msg;
+    if (msg) field(name).setAttribute('aria-invalid', 'true');
+    else field(name).removeAttribute('aria-invalid');
+    return !msg;
+  }
+  const check = (name: string) => show(name, checks[name](field(name).value));
+
+  for (const name of Object.keys(checks)) {
+    field(name).addEventListener('blur', () => { if (field(name).value) check(name); });
+    field(name).addEventListener('input', () => { if (field(name).hasAttribute('aria-invalid')) check(name); });
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (submit.disabled) return;
+    const bad = Object.keys(checks).filter((n) => !check(n));
+    if (bad.length) { field(bad[0]).focus(); return; }
+
+    const fail = $('vr-fail');
+    fail.hidden = true;
+    submit.disabled = true;
+    submit.textContent = 'در حال ثبت…';
+    const phone = phoneOf(field('phone').value);
+    // a filled hidden field means a bot: pretend it worked
+    const bot = (form.elements.namedItem('website') as HTMLInputElement).value;
+    const { error } = bot
+      ? { error: null }
+      : await rpc('vetref_join', { p_name: field('name').value.trim(), p_phone: phone, p_email: field('email').value.trim() || null });
+    submit.disabled = false;
+    submit.textContent = 'ثبت';
+
+    if (error) {
+      const known = ({ invalid_name: 'name', invalid_phone: 'phone', invalid_email: 'email' } as Record<string, string>)[error.message];
+      if (known) { show(known, 'این مورد پذیرفته نشد؛ دوباره بررسی‌اش کن.'); field(known).focus(); return; }
+      fail.textContent = error.message === 'network_error'
+        ? 'ارتباط با سرور برقرار نشد. اینترنتت را بررسی کن و دوباره «ثبت» را بزن؛ نوشته‌هایت سر جایش است.'
+        : 'ثبت انجام نشد. چند دقیقه‌ی دیگر دوباره «ثبت» را بزن؛ نوشته‌هایت سر جایش است.';
+      fail.hidden = false;
+      return;
+    }
+    $('vr-done-phone').textContent = phone;
+    form.hidden = true;
+    $('vr-done').hidden = false;
+    $('vr-done').focus();
+  });
+
+  $('vr-edit').addEventListener('click', () => {
+    $('vr-done').hidden = true;
+    form.hidden = false;
+    field('phone').focus();
+  });
+</script>

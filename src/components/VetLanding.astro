@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import { photoWebp } from '../lib/photo.js';
 import { WHATSAPP_NUMBER, INSTAGRAM_URL } from '../lib/contact.js';
 import { speciesLinks } from '../data/vet-species.js';
+import { CLINICS, CATEGORIES, formatPrice, hoursSummary } from '../data/booking.js';
 
 export interface Section { h2: string; paragraphs?: string[]; list?: string[]; note?: string }
 export interface Faq { q: string; a: string }
@@ -40,6 +41,14 @@ const siblings = [
 
 const speciesNav = speciesLinks.filter((s) => s.href !== p.path);
 
+// in-person visits: same clinics, hours and prices as /book
+const minPrice = Math.min(...CATEGORIES.map((c) => c.price));
+const clinicNames = CLINICS.map((c) => `${c.name} (${c.address})`).join('، ');
+const faq: Faq[] = [
+  { q: `برای ویزیت حضوری ${p.h1} در تهران کجا مراجعه کنم؟`, a: `دکتر مهدیار رمزگویان با نوبت قبلی در این مراکز ویزیت می‌کند: ${clinicNames}. روز و ساعت خالی هر مرکز در صفحهٔ نوبت حضوری دیده می‌شود.` },
+  ...p.faq,
+];
+
 const wa = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(p.waText)}`;
 
 const providerSchema = {
@@ -54,6 +63,12 @@ const providerSchema = {
     { '@type': 'Country', name: 'ایران' },
     { '@type': 'City', name: 'تهران' },
   ],
+  location: CLINICS.map((c) => ({
+    '@type': 'Place',
+    name: c.name,
+    address: { '@type': 'PostalAddress', streetAddress: c.address, addressLocality: 'تهران', addressCountry: 'IR' },
+  })),
+  potentialAction: { '@type': 'ReserveAction', target: new URL('/book/', site).href },
   availableLanguage: ['fa', 'en'],
   sameAs: [INSTAGRAM_URL],
   employee: {
@@ -66,7 +81,7 @@ const providerSchema = {
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: p.faq.map((f) => ({
+  mainEntity: faq.map((f) => ({
     '@type': 'Question',
     name: f.q,
     acceptedAnswer: { '@type': 'Answer', text: f.a },
@@ -95,7 +110,8 @@ const breadcrumbSchema = {
         <h1>{p.h1}</h1>
         <p class="lead">{p.lead}</p>
         <div class="vl-cta">
-          <a class="btn" href="/visit">ویزیت آنلاین رایگان</a>
+          <a class="btn" href="/book">رزرو نوبت حضوری</a>
+          <a class="btn btn-ghost" href="/visit">ویزیت آنلاین رایگان</a>
           <a class="btn btn-ghost" href={wa} target="_blank" rel="noopener">پیام در واتساپ</a>
         </div>
         <p class="vl-warn">ویزیت آنلاین جایگزین معاینهٔ حضوری در موارد اورژانسی نیست.</p>
@@ -105,6 +121,22 @@ const breadcrumbSchema = {
         <img class="vl-hero__img" src={p.image} alt={p.imageAlt} width="720" height="540" fetchpriority="high" />
       </picture>
     </header>
+
+    <section class="vl-clinics" aria-labelledby="vl-clinics-title">
+      <h2 id="vl-clinics-title">ویزیت حضوری {p.h1} در تهران</h2>
+      <p class="muted">ویزیت حضوری با نوبت قبلی است. مرکز نزدیک‌تر به خودتان را انتخاب کنید:</p>
+      <ul>
+        {CLINICS.map((c) => (
+          <li>
+            <h3>{c.name}</h3>
+            <p class="muted">{c.address}</p>
+            <p>{hoursSummary(c).map((h) => <span class="vl-hour"><b>{h.day}</b> {h.text}</span>)}</p>
+            <p class="vl-price">ویزیت: {c.flatPrice ? formatPrice(c.flatPrice) : `از ${formatPrice(minPrice)}، بسته به نوع حیوان`}</p>
+          </li>
+        ))}
+      </ul>
+      <a class="btn" href="/book">دیدن زمان‌های خالی و رزرو</a>
+    </section>
 
     <div class="prose vl-body">
       {p.sections.map((s) => (
@@ -130,7 +162,7 @@ const breadcrumbSchema = {
 
     <section class="vl-faq">
       <h2>پرسش‌های متداول</h2>
-      {p.faq.map((f) => (
+      {faq.map((f) => (
         <details>
           <summary>{f.q}</summary>
           <p>{f.a}</p>
@@ -164,9 +196,18 @@ const breadcrumbSchema = {
   .vl-hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 34px; align-items: center; margin-bottom: 40px; }
   .vl-hero h1 { margin-bottom: 14px; }
   .lead { font-size: clamp(1.02rem, 2vw, 1.18rem); line-height: 2; color: var(--text-muted); max-width: 60ch; }
+  .vl-hero picture { display: block; } /* global display:contents would push the photo to a second row */
   .vl-hero__img { width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--border); }
   .vl-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
   .vl-warn { margin-top: 14px; font-size: 13px; color: var(--text-muted); }
+  .vl-clinics { margin-bottom: 44px; }
+  .vl-clinics h2 { font-size: 1.45rem; margin-bottom: 8px; }
+  .vl-clinics ul { list-style: none; padding: 0; margin: 18px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .vl-clinics li { padding: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+  .vl-clinics h3 { font-size: 1.08rem; margin-bottom: 6px; }
+  .vl-clinics li p { font-size: 14.5px; line-height: 1.9; }
+  .vl-hour { display: block; }
+  .vl-price { margin-top: 6px; color: var(--brand-strong); font-weight: 600; }
   .vl-body { max-width: 780px; }
   .vl-body blockquote { margin-block: 1.2em; }
   .vl-related, .vl-faq, .vl-final { max-width: 780px; margin-top: 46px; }
@@ -188,5 +229,5 @@ const breadcrumbSchema = {
   .vl-species a:hover { border-color: var(--brand); color: var(--text); }
   .vl-siblings { margin-top: 18px; font-size: 14px; }
   .vl-siblings a { color: var(--brand); }
-  @media (max-width: 820px) { .vl-hero { grid-template-columns: 1fr; } .vl-hero__img { order: -1; } }
+  @media (max-width: 820px) { .vl-clinics ul { grid-template-columns: 1fr; } .vl-hero { grid-template-columns: 1fr; } .vl-hero picture { order: -1; } }
 </style>

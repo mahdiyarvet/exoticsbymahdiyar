@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 // Sitemap needs a real lastmod per URL (not one build-time stamp) so Google can tell which
@@ -19,18 +19,45 @@ for (const [folder, urlPrefix] of [['articles', '/articles/'], ['news', '/news/'
   }
 }
 
+// GitHub Pages answers /page with a 301 to /page/. Point every internal link (and JSON-LD url)
+// straight at the final address, so visitors and Google never go through that redirect.
+const trailingSlashLinks = {
+  name: 'trailing-slash-links',
+  hooks: {
+    'astro:build:done': ({ dir }) => {
+      const dist = fileURLToPath(dir);
+      const isPage = new Map();
+      const check = (path) => {
+        if (!isPage.has(path)) isPage.set(path, existsSync(`${dist}${decodeURI(path).slice(1)}/index.html`));
+        return isPage.get(path);
+      };
+      for (const file of readdirSync(dist, { recursive: true })) {
+        if (!file.endsWith('.html')) continue;
+        const html = readFileSync(dist + file, 'utf8');
+        const out = html.replace(/(href="|"https:\/\/exoticsbymahdiyar\.ir)(\/[^"#?.\s]*[^"#?.\s/])(?=["#?])/g,
+          (all, start, path) => (check(path) ? `${start}${path}/` : all));
+        if (out !== html) writeFileSync(dist + file, out);
+      }
+    },
+  },
+};
+
+// pages marked noindex must not be offered to Google in the sitemap
+const PRIVATE_PAGES = /\/(appointments-admin|client-admin|client-manage|login|portal|photo-credits)\/$/;
+
 export default defineConfig({
   site: 'https://exoticsbymahdiyar.ir',
   integrations: [
     sitemap({
       // auto-translated news items are noindexed (thin content) -> keep them out of the sitemap too
-      filter: (page) => !/\/news\/auto-/.test(page),
+      filter: (page) => !/\/news\/auto-/.test(page) && !PRIVATE_PAGES.test(page),
       serialize: (item) => {
         const path = new URL(item.url).pathname.replace(/\/$/, '');
         const lastmod = lastmodBySlug.get(path);
         return lastmod ? { ...item, lastmod } : item;
       },
     }),
+    trailingSlashLinks,
   ],
   markdown: { shikiConfig: { theme: 'github-light' } },
 });

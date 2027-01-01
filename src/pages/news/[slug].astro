@@ -27,8 +27,8 @@ const newsSchema = !isAutoTranslated && {
   description: d.description,
   datePublished: d.pubDate.toISOString(),
   inLanguage: 'fa-IR',
-  author: { '@type': 'Person', name: 'دکتر مهدیار رمزگویان' },
-  publisher: { '@type': 'Person', name: 'دکتر مهدیار رمزگویان' },
+  author: { '@type': 'Person', '@id': new URL('/#mahdiyar', Astro.site).href, name: 'دکتر مهدیار رمزگویان', url: new URL('/about', Astro.site).href },
+  publisher: { '@type': 'Person', '@id': new URL('/#mahdiyar', Astro.site).href, name: 'دکتر مهدیار رمزگویان' },
   mainEntityOfPage: canonicalUrl,
   ...(d.cover && { image: new URL(d.cover, Astro.site).href }),
 };

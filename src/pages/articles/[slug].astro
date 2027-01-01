@@ -17,6 +17,8 @@ const contentCategory = getContentCategory({ title: d.title, description: d.desc
 const fa = (x: Date) => x.toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' });
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
+// '@id' ties every article to the same author entity declared in Base.astro
+const owner = { '@type': 'Person', '@id': new URL('/#mahdiyar', Astro.site).href, name: 'دکتر مهدیار رمزگویان', url: new URL('/about', Astro.site).href };
 const schema = {
   '@context': 'https://schema.org',
   '@type': ['MedicalWebPage', 'Article'],
@@ -24,8 +26,8 @@ const schema = {
   description: d.description,
   datePublished: d.pubDate.toISOString(),
   dateModified: (d.updatedDate ?? d.pubDate).toISOString(),
-  author: { '@type': 'Person', name: d.author, url: new URL('/about', Astro.site).href },
-  publisher: { '@type': 'Person', name: 'دکتر مهدیار رمزگویان', url: new URL('/about', Astro.site).href },
+  author: d.author === owner.name ? owner : { '@type': 'Person', name: d.author },
+  publisher: owner,
   inLanguage: 'fa-IR',
   mainEntityOfPage: canonicalUrl,
   ...(d.cover && { image: new URL(d.cover, Astro.site).href }),

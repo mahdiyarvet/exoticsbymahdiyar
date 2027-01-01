@@ -5,6 +5,8 @@ import { photoWebp } from '../lib/photo.js';
 import { WHATSAPP_NUMBER, INSTAGRAM_URL } from '../lib/contact.js';
 import { speciesLinks } from '../data/vet-species.js';
 import { CLINICS, CATEGORIES, priceFor, formatPrice, hoursSummary } from '../data/booking.js';
+import { areaFor, areaPath } from '../data/clinic-areas.js';
+import { openingHours } from '../lib/clinic-schema.js';
 
 export interface Section { h2: string; paragraphs?: string[]; list?: string[]; note?: string }
 export interface Faq { q: string; a: string }
@@ -63,7 +65,6 @@ const faq: Faq[] = [
 
 const wa = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(p.waText)}`;
 
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const postalAddress = (c: (typeof CLINICS)[number]) => ({
   '@type': 'PostalAddress', streetAddress: c.address, addressLocality: 'تهران', addressCountry: 'IR',
 });
@@ -85,10 +86,8 @@ const providerSchema = {
     '@type': 'Place',
     name: c.name,
     address: postalAddress(c),
-    openingHoursSpecification: Object.entries(c.hours).flatMap(([day, ranges]) =>
-      (ranges as string[][]).map(([opens, closes]) => ({
-        '@type': 'OpeningHoursSpecification', dayOfWeek: `https://schema.org/${DAY_NAMES[Number(day)]}`, opens, closes,
-      }))),
+    hasMap: areaFor(c.id)?.mapUrl,
+    openingHoursSpecification: openingHours(c),
   })),
   potentialAction: { '@type': 'ReserveAction', target: new URL('/book/', site).href },
   availableLanguage: ['fa', 'en'],
@@ -154,6 +153,7 @@ const breadcrumbSchema = {
             <p class="muted">{c.address}</p>
             <p>{hoursSummary(c).map((h) => <span class="vl-hour"><b>{h.day}</b> {h.text}</span>)}</p>
             <p class="vl-price">ویزیت: {priceText(c)}</p>
+            <a class="vl-area" href={areaPath(areaFor(c.id)!)}>دامپزشک اگزوتیک در {areaFor(c.id)!.area} ←</a>
           </li>
         ))}
       </ul>
@@ -230,6 +230,8 @@ const breadcrumbSchema = {
   .vl-clinics li p { font-size: 14.5px; line-height: 1.9; }
   .vl-hour { display: block; }
   .vl-price { margin-top: 6px; color: var(--brand-strong); font-weight: 600; }
+  .vl-area { display: inline-block; margin-top: 8px; font-size: 14px; color: var(--brand); }
+  .vl-area:hover { text-decoration: underline; }
   .vl-body { max-width: 780px; }
   .vl-body blockquote { margin-block: 1.2em; }
   .vl-related, .vl-faq, .vl-final { max-width: 780px; margin-top: 46px; }

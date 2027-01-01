@@ -19,6 +19,10 @@ for (const [folder, urlPrefix] of [['articles', '/articles/'], ['news', '/news/'
   }
 }
 
+// Landing pages have no frontmatter date; bump this when their text really changes.
+const LANDING_UPDATED = new Date('2027-01-01');
+const LANDING_PAGE = /^\/((exotic|reptile|bird|snake|turtle|bearded-dragon|parrot|budgerigar|rabbit)-vet|exotic-vet-[a-z]+|about)$/;
+
 // GitHub Pages answers /page with a 301 to /page/. Point every internal link (and JSON-LD url)
 // straight at the final address, so visitors and Google never go through that redirect.
 const trailingSlashLinks = {
@@ -55,7 +59,7 @@ export default defineConfig({
       filter: (page) => !/\/news\/auto-/.test(page) && !PRIVATE_PAGES.test(page),
       serialize: (item) => {
         const path = new URL(item.url).pathname.replace(/\/$/, '');
-        const lastmod = lastmodBySlug.get(path);
+        const lastmod = lastmodBySlug.get(path) ?? (LANDING_PAGE.test(path) ? LANDING_UPDATED : undefined);
         return lastmod ? { ...item, lastmod } : item;
       },
     }),

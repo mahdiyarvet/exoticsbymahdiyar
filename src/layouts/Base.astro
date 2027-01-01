@@ -54,7 +54,6 @@ const personSchema = {
   jobTitle: 'دامپزشک حیوانات اگزوتیک',
   description: 'دامپزشک باغ پرندگان تهران، متخصص طب حیوانات اگزوتیک، خزندگان و پرندگان زینتی.',
   url: Astro.site?.href,
-  image: new URL('/images/photos/macaw-1.jpg', Astro.site).href,
   sameAs: ['https://instagram.com/exoticsbymahdiyar'],
   worksFor: {
     '@type': 'Organization',
@@ -74,7 +73,7 @@ const websiteSchema = {
   url: Astro.site?.href,
   inLanguage: 'fa-IR',
   description: 'مرجع فارسی دامپزشکی حیوانات اگزوتیک؛ مقالات علمی، اخبار روز و کتابخانه‌ی تخصصی خزندگان، پرندگان و پستانداران اگزوتیک.',
-  publisher: { '@type': 'Person', name: 'دکتر مهدیار رمزگویان' },
+  publisher: { '@type': 'Person', '@id': new URL('/#mahdiyar', Astro.site).href, name: 'دکتر مهدیار رمزگویان' },
 };
 ---
 

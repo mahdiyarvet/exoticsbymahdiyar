@@ -1,0 +1,158 @@
+---
+import Base from '../layouts/Base.astro';
+import { WHATSAPP_NUMBER, INSTAGRAM_URL } from '../lib/contact.js';
+import { CLINICS, CATEGORIES, VISIT_INCLUDES, TARIFF_NOTE, priceFor, formatPrice, hoursSummary } from '../data/booking.js';
+import { CLINIC_AREAS, areaPath, areaFor } from '../data/clinic-areas.js';
+import { openingHours } from '../lib/clinic-schema.js';
+
+export function getStaticPaths() {
+  return CLINIC_AREAS.map((a) => ({ params: { area: a.slug }, props: { a } }));
+}
+
+const { a } = Astro.props;
+const clinic = CLINICS.find((c) => c.id === a.clinicId)!;
+const others = CLINICS.filter((c) => c.id !== clinic.id);
+const site = Astro.site!;
+const url = new URL(areaPath(a), site).href;
+
+const h1 = `دامپزشک اگزوتیک در ${a.area}`;
+const hours = hoursSummary(clinic);
+const hoursText = hours.map((h) => `${h.day} ${h.text}`).join('، ');
+const daysText = hours.map((h) => h.day).join('، ');
+const prices = CATEGORIES.map((c) => priceFor(clinic, c));
+const priceText = Math.min(...prices) === Math.max(...prices)
+  ? `${formatPrice(prices[0])} برای همهٔ حیوانات`
+  : `از ${formatPrice(Math.min(...prices))} تا ${formatPrice(Math.max(...prices))}، بسته به نوع حیوان`;
+const description = `دامپزشک اگزوتیک در ${a.area}؛ ویزیت حضوری پرندگان، خزندگان و پستانداران کوچک با دکتر مهدیار رمزگویان در ${clinic.name}. آدرس، ساعت حضور، هزینه و رزرو نوبت.`;
+
+const faq = [
+  { q: `دامپزشک اگزوتیک چه روزهایی در ${a.area} ویزیت دارد؟`, a: `دکتر مهدیار رمزگویان در ${clinic.name} این روزها ویزیت دارد: ${hoursText}. ویزیت با نوبت قبلی است و زمان‌های خالی در صفحهٔ نوبت حضوری دیده می‌شود.` },
+  { q: `هزینهٔ ویزیت حیوان اگزوتیک در ${clinic.name} چقدر است؟`, a: `هزینهٔ ویزیت ${priceText} است. ${TARIFF_NOTE}` },
+  { q: `آدرس ${clinic.name} کجاست؟`, a: `${clinic.address}. ${a.nearby}` },
+  { q: `اگر روزهای ${a.area} برایم مناسب نبود چه کنم؟`, a: `می‌توانید در مرکز دیگری نوبت بگیرید: ${others.map((c) => `${c.name} (${hoursSummary(c).map((h) => h.day).join('، ')})`).join(' یا ')}. در موارد اورژانسی منتظر نوبت نمانید و فوراً به نزدیک‌ترین مرکز دامپزشکی مراجعه کنید.` },
+];
+
+const providerSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'VeterinaryCare',
+  name: `${h1} — دکتر مهدیار رمزگویان، ${clinic.name}`,
+  url,
+  description,
+  image: new URL('/images/og-default.jpg', site).href,
+  telephone: `+${WHATSAPP_NUMBER}`,
+  address: { '@type': 'PostalAddress', streetAddress: clinic.address, addressLocality: 'تهران', addressCountry: 'IR' },
+  hasMap: a.mapUrl,
+  openingHoursSpecification: openingHours(clinic),
+  potentialAction: { '@type': 'ReserveAction', target: new URL('/book/', site).href },
+  sameAs: [INSTAGRAM_URL],
+  employee: { '@type': 'Person', '@id': new URL('/#mahdiyar', site).href, name: 'دکتر مهدیار رمزگویان', url: new URL('/about/', site).href },
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'خانه', item: site.href },
+    { '@type': 'ListItem', position: 2, name: 'دامپزشک اگزوتیک', item: new URL('/exotic-vet/', site).href },
+    { '@type': 'ListItem', position: 3, name: h1, item: url },
+  ],
+};
+---
+<Base title={`${h1} | ${clinic.name}`} description={description}>
+  <script type="application/ld+json" set:html={JSON.stringify(providerSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+  <article class="section container area">
+    <nav class="crumb muted" aria-label="مسیر صفحه"><a href="/">خانه</a> / <a href="/exotic-vet">دامپزشک اگزوتیک</a> / <span>{a.area}</span></nav>
+
+    <span class="eyebrow">{clinic.name}</span>
+    <h1>{h1}</h1>
+    <p class="lead">
+      دکتر مهدیار رمزگویان، دامپزشک باغ پرندگان تهران، روزهای {daysText} در {clinic.name} پرندگان، خزندگان و پستانداران کوچک را
+      حضوری ویزیت می‌کند. {a.nearby}
+    </p>
+    <div class="actions">
+      <a class="btn" href="/book">رزرو نوبت حضوری</a>
+      <a class="btn btn-ghost" href={a.mapUrl} target="_blank" rel="noopener">دیدن آدرس روی نقشه</a>
+    </div>
+
+    <dl class="facts">
+      <div><dt>آدرس</dt><dd>{clinic.address}</dd></div>
+      <div><dt>ساعت حضور</dt><dd>{hours.map((h) => <span class="line"><b>{h.day}</b> {h.text}</span>)}</dd></div>
+      <div><dt>هزینهٔ ویزیت</dt><dd>{priceText}</dd></div>
+    </dl>
+
+    <h2>هزینهٔ ویزیت هر حیوان در {clinic.name}</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">حیوان</th><th scope="col">هزینهٔ ویزیت</th></tr></thead>
+        <tbody>
+          {CATEGORIES.map((c) => (
+            <tr><th scope="row">{c.label}<small>{c.examples}</small></th><td>{formatPrice(priceFor(clinic, c))}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted note">{TARIFF_NOTE}</p>
+
+    <h2>در ویزیت حضوری چه چیزهایی بررسی می‌شود؟</h2>
+    <ul class="checks">{VISIT_INCLUDES.map((v) => <li>{v}</li>)}</ul>
+    <p>
+      برای آمادگی پیش از ویزیت، راهنمای حیوان خودتان را ببینید:
+      <a href="/bird-vet">دامپزشک پرندگان</a>، <a href="/reptile-vet">دامپزشک خزندگان</a> یا <a href="/exotic-vet">دامپزشک اگزوتیک</a>.
+    </p>
+
+    <h2>پرسش‌های متداول</h2>
+    <div class="faq">
+      {faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+    </div>
+
+    <h2>مراکز دیگر ویزیت در تهران</h2>
+    <ul class="others">
+      {others.map((c) => {
+        const other = areaFor(c.id)!;
+        return <li><a href={areaPath(other)}><b>دامپزشک اگزوتیک در {other.area}</b><span>{c.name} · {hoursSummary(c).map((h) => h.day).join('، ')}</span></a></li>;
+      })}
+    </ul>
+  </article>
+</Base>
+
+<style>
+  .area { max-width: 860px; }
+  .crumb { font-size: 14px; margin-bottom: 18px; }
+  .crumb a:hover { color: var(--brand); }
+  .area h1 { margin-block: 8px 14px; }
+  .area h2 { font-size: 1.45rem; margin: 44px 0 14px; }
+  .area p { line-height: 2; }
+  .area p a { color: var(--brand); }
+  .lead { font-size: clamp(1.02rem, 2vw, 1.18rem); color: var(--text-muted); }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 32px 0 0; }
+  .facts div { padding: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+  .facts dt { color: var(--brand-strong); font-weight: 700; margin-bottom: 6px; }
+  .facts dd { margin: 0; line-height: 1.9; font-size: 15px; }
+  .line { display: block; }
+  .table-wrap { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 13px 18px; text-align: start; border-bottom: 1px solid var(--border); font-weight: 400; }
+  thead th { color: var(--brand-strong); font-weight: 700; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  tbody th { font-weight: 700; }
+  tbody th small { display: block; font-weight: 400; color: var(--text-muted); font-size: 13px; }
+  td { white-space: nowrap; }
+  .note { margin-top: 12px; font-size: 14px; }
+  .checks { columns: 2; padding-inline-start: 1.2em; line-height: 2.1; margin-bottom: 14px; }
+  .faq details { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 18px; margin-bottom: 10px; }
+  .faq summary { cursor: pointer; font-weight: 700; }
+  .faq p { margin-top: 10px; color: var(--text-muted); }
+  .others { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .others a { display: block; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); transition: border-color .2s; }
+  .others a:hover { border-color: var(--brand); }
+  .others span { display: block; margin-top: 4px; color: var(--text-muted); font-size: 14px; }
+  @media (max-width: 720px) { .facts, .others { grid-template-columns: 1fr; } .checks { columns: 1; } th, td { padding: 12px 14px; } }
+</style>

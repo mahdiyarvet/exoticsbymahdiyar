@@ -10,17 +10,17 @@ const articles = (await getCollection('articles', ({ data }) => !data.draft))
   .filter((a) => a.data.cover && isPhotographicCover(a.data.cover))
   .slice(0, 6);
 
-// [landing page, label, photo]
+// [landing page, label, photo, service named in the link text]
 const animals = [
-  ['parrot-vet', 'طوطی', 'african-grey-2'],
-  ['budgerigar-vet', 'مرغ عشق', 'budgerigar-2'],
-  ['bird-vet', 'پرندگان دیگر', 'cockatiel-1'],
-  ['snake-vet', 'مار', 'corn-snake-2'],
-  ['turtle-vet', 'لاک‌پشت', 'hermanns-tortoise-1'],
-  ['bearded-dragon-vet', 'اژدهای ریشو', 'bearded-dragon-2'],
-  ['reptile-vet', 'خزندگان دیگر', 'iguana-1'],
-  ['rabbit-vet', 'خرگوش', 'rabbit-1'],
-  ['exotic-vet', 'حیوانات دیگر', 'hedgehog-2'],
+  ['parrot-vet', 'طوطی', 'african-grey-2', 'دامپزشک طوطی'],
+  ['budgerigar-vet', 'مرغ عشق', 'budgerigar-2', 'دامپزشک مرغ عشق'],
+  ['bird-vet', 'پرندگان دیگر', 'cockatiel-1', 'دامپزشک پرندگان'],
+  ['snake-vet', 'مار', 'corn-snake-2', 'دامپزشک مار'],
+  ['turtle-vet', 'لاک‌پشت', 'hermanns-tortoise-1', 'دامپزشک لاک‌پشت'],
+  ['bearded-dragon-vet', 'اژدهای ریشو', 'bearded-dragon-2', 'دامپزشک اژدهای ریشو'],
+  ['reptile-vet', 'خزندگان دیگر', 'iguana-1', 'دامپزشک خزندگان'],
+  ['rabbit-vet', 'خرگوش', 'rabbit-1', 'دامپزشک خرگوش'],
+  ['exotic-vet', 'حیوانات دیگر', 'hedgehog-2', 'دامپزشک اگزوتیک'],
 ];
 ---
 
@@ -54,10 +54,10 @@ const animals = [
     <h2 id="animals-title">حیوانت چیست؟</h2>
     <p class="animals-sub">انتخابش کن تا خدمات و راهنمای مخصوص خودش را ببینی.</p>
     <div class="animal-grid">
-      {animals.map(([slug, label, photo]) => (
+      {animals.map(([slug, label, photo, service]) => (
         <a class="animal" href={`/${slug}/`}>
           <img src={photoWebp(`/images/photos/${photo}.jpg`, { thumb: true })} alt="" width="520" height="340" loading="lazy" decoding="async" />
-          <span>{label}</span>
+          <span>{label}<small>{service}</small></span>
         </a>
       ))}
     </div>
@@ -139,6 +139,7 @@ const animals = [
     position: absolute; inset: auto 0 0; padding: 34px 16px 12px; color: #fff3d6; font-weight: 700; font-size: 17px;
     background: linear-gradient(to top, rgba(20,23,11,.92), rgba(20,23,11,0));
   }
+  .animal small { display: block; font-weight: 400; font-size: 13px; color: #eadcb8; }
   .animal:hover, .animal:focus-visible { border-color: var(--brand); }
   .animal:hover img { transform: scale(1.06); }
 
@@ -170,4 +171,5 @@ const animals = [
     .animal { aspect-ratio: 1; border-radius: 12px; }
     .animal span { padding: 28px 6px 8px; font-size: 13px; text-align: center; }
   }
+  @media (max-width: 620px) { .animal small { font-size: 10.5px; line-height: 1.5; } }
 </style>

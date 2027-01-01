@@ -299,7 +299,7 @@ on conflict (id) do update set name = excluded.name, address = excluded.address;
 
 -- Miracle and Manook: flat price. Roma: per-animal prices from booking_categories.
 update public.booking_clinics
-   set flat_price_toman = case when id in ('miracle', 'manook') then 700000 end
+   set flat_price_toman = case id when 'miracle' then 700000 when 'manook' then 770000 end
  where id in ('miracle', 'roma', 'manook');
 
 -- Miracle: Sat, Sun 17-20      Roma: Wed 14-20

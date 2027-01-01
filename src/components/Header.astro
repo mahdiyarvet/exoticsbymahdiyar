@@ -6,8 +6,7 @@ const nav = [
   { href: '/tools/reptile-lighting', label: 'محاسبه‌گر UV و حرارت', activePrefix: '/tools' },
   { href: '/news', label: 'اخبار' },
   { href: '/books', label: 'کتابخانه' },
-  { href: '/visit', label: 'ویزیت آنلاین' },
-  { href: '/book', label: 'نوبت حضوری' },
+  { href: '/book/', label: 'نوبت حضوری', book: true },
   { href: '/login', label: 'پرونده حیوانات', highlight: true },
 ];
 const path = Astro.url.pathname;
@@ -28,7 +27,7 @@ const isActive = (item: { href: string; activePrefix?: string }) => {
 
     <nav class="nav" aria-label="ناوبری اصلی">
       {nav.map((item) => (
-        <a href={item.href} class:list={['nav-link', { active: isActive(item), 'nav-link--highlight': item.highlight }]}>{item.label}</a>
+        <a href={item.href} class:list={['nav-link', { active: isActive(item), 'nav-link--highlight': item.highlight, 'nav-link--book': item.book }]}>{item.label}</a>
       ))}
     </nav>
 
@@ -39,13 +38,10 @@ const isActive = (item: { href: string; activePrefix?: string }) => {
           <path d="m16 16 4.2 4.2"></path>
         </svg>
       </button>
-      <a class="tool-button visit-shortcut" href="/visit" aria-label="ویزیت آنلاین" title="ویزیت آنلاین">
+      <a class="tool-button visit-shortcut" href="/book/" aria-label="رزرو نوبت حضوری" title="رزرو نوبت حضوری">
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="5.2" cy="10.2" r="2"></circle>
-          <circle cx="9.2" cy="6.3" r="2"></circle>
-          <circle cx="14.8" cy="6.3" r="2"></circle>
-          <circle cx="18.8" cy="10.2" r="2"></circle>
-          <path d="M8.2 16.7c0-2.3 1.7-4.2 3.8-4.2s3.8 1.9 3.8 4.2c0 1.8-1.2 3-3 2.4a2.8 2.8 0 0 0-1.6 0c-1.8.6-3-.6-3-2.4Z"></path>
+          <rect x="4" y="5.5" width="16" height="14.5" rx="2.5"></rect>
+          <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M9 15l2.2 2.2L15.3 13"></path>
         </svg>
       </a>
     </div>
@@ -56,7 +52,7 @@ const isActive = (item: { href: string; activePrefix?: string }) => {
   </div>
 
   <nav class="mobile-nav" aria-label="ناوبری موبایل">
-    {nav.map((item) => <a href={item.href} class:list={['nav-link', { active: isActive(item), 'nav-link--highlight': item.highlight }]}>{item.label}</a>)}
+    {nav.map((item) => <a href={item.href} class:list={['nav-link', { active: isActive(item), 'nav-link--highlight': item.highlight, 'nav-link--book': item.book }]}>{item.label}</a>)}
   </nav>
 </header>
 
@@ -99,7 +95,7 @@ const isActive = (item: { href: string; activePrefix?: string }) => {
           <button type="button" data-search-suggestion="طوطی">طوطی</button>
           <button type="button" data-search-suggestion="لاک پشت">لاک‌پشت</button>
           <button type="button" data-search-suggestion="دوزیستان">دوزیستان</button>
-          <button type="button" data-search-suggestion="ویزیت آنلاین">ویزیت آنلاین</button>
+          <button type="button" data-search-suggestion="نوبت حضوری">نوبت حضوری</button>
         </div>
         <div class="search-quick-links">
           <a href="/category/reptiles">راهنمای خزندگان <span>←</span></a>
@@ -135,6 +131,8 @@ const isActive = (item: { href: string; activePrefix?: string }) => {
   }
   .site-header .nav-link:hover { color: var(--text); background: var(--surface); }
   .site-header .nav-link.active { color: #e5bd70; background: transparent; box-shadow: inset 0 -2px #c18f3a; }
+  .site-header .nav-link--book, .site-header .nav-link--book.active { color: #252919; background: #dcae55; font-weight: 700; box-shadow: none; }
+  .site-header .nav-link--book:hover { color: #252919; background: #ecc677; }
   .site-header .nav-link--highlight { color: #fff5dc; background: var(--rust, #b94d1e); font-weight: 700; }
   .site-header .nav-link--highlight:hover { background: #cf5a22; color: #fff5dc; }
   .site-header .nav-link--highlight.active { background: #cf5a22; color: #fff5dc; box-shadow: none; }

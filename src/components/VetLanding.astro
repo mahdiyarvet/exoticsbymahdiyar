@@ -111,10 +111,9 @@ const breadcrumbSchema = {
         <p class="lead">{p.lead}</p>
         <div class="vl-cta">
           <a class="btn" href="/book">رزرو نوبت حضوری</a>
-          <a class="btn btn-ghost" href="/visit">ویزیت آنلاین رایگان</a>
-          <a class="btn btn-ghost" href={wa} target="_blank" rel="noopener">پیام در واتساپ</a>
+          <a class="btn btn-ghost" href={wa} target="_blank" rel="noopener">سؤال دربارهٔ نوبت در واتساپ</a>
         </div>
-        <p class="vl-warn">ویزیت آنلاین جایگزین معاینهٔ حضوری در موارد اورژانسی نیست.</p>
+        <p class="vl-warn">در موارد اورژانسی منتظر نوبت نمانید؛ فوراً به نزدیک‌ترین مرکز دامپزشکی مراجعه کنید.</p>
       </div>
       <picture>
         {photoWebp(p.image) && <source srcset={photoWebp(p.image)} type="image/webp" />}
@@ -171,10 +170,10 @@ const breadcrumbSchema = {
     </section>
 
     <section class="vl-final">
-      <h2>برای شروع، شرح حال و عکس حیوان‌تان را بفرستید</h2>
-      <p class="muted">نوع حیوان، سن، علائم و مدت آن را بنویسید و چند عکس واضح از حیوان و محل نگهداری پیوست کنید؛ برای فیلم از واتساپ یا تلگرام استفاده کنید.</p>
+      <h2>نوبت ویزیت حضوری بگیرید</h2>
+      <p class="muted">محل ویزیت، روز و یک زمان خالی را انتخاب کنید؛ نوبت همان لحظه ثبت می‌شود.</p>
       <div class="vl-cta">
-        <a class="btn" href="/visit">ثبت درخواست ویزیت آنلاین</a>
+        <a class="btn" href="/book">رزرو نوبت حضوری</a>
         <a class="btn btn-ghost" href="/about">درباره دکتر مهدیار رمزگویان</a>
       </div>
       <nav class="vl-species" aria-label="دامپزشک بر اساس گونه">

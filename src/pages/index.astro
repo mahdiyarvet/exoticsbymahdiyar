@@ -24,7 +24,7 @@ const animals = [
 ];
 ---
 
-<Base title="دامپزشک اگزوتیک تهران؛ خزندگان و پرندگان" description="دامپزشک اگزوتیک و خزندگان؛ ویزیت آنلاین رایگان و رزرو نوبت حضوری با دکتر مهدیار رمزگویان، دامپزشک باغ پرندگان تهران. خزندگان، پرندگان زینتی و پستانداران کوچک.">
+<Base title="دامپزشک اگزوتیک تهران؛ خزندگان و پرندگان" description="دامپزشک اگزوتیک و خزندگان؛ رزرو نوبت ویزیت حضوری در تهرانپارس، نیاوران و ملاصدرا با دکتر مهدیار رمزگویان، دامپزشک باغ پرندگان تهران. خزندگان، پرندگان زینتی و پستانداران کوچک.">
   <section class="hero" aria-labelledby="home-title">
     <picture class="hero-photo" aria-hidden="true">
       <source media="(max-width: 620px), (max-width: 1100px) and (orientation: portrait)" srcset="/images/hero/home-mobile.webp" type="image/webp" />
@@ -38,16 +38,10 @@ const animals = [
       <h1 id="home-title">دامپزشک حیوانات اگزوتیک</h1>
       <p class="hero-sub">خزندگان، پرندگان و پستانداران کوچک — دکتر مهدیار رمزگویان</p>
 
-      <div class="home-choices">
-        <a class="choice choice--online" href="/visit">
-          <b>ویزیت آنلاین</b>
-          <span>رایگان — عکس و فیلم را در واتساپ یا تلگرام بفرستید</span>
-        </a>
-        <a class="choice choice--inperson" href="/book">
-          <b>ویزیت حضوری</b>
-          <span>رزرو آنلاین نوبت در کلینیک</span>
-        </a>
-      </div>
+      <a class="home-book" href="/book">
+        <b>رزرو نوبت ویزیت حضوری</b>
+        <span>میراکل (تهرانپارس) · روما (نیاوران) · مانوک (ملاصدرا)</span>
+      </a>
     </div>
 
     <a class="scroll-hint" href="#animals" aria-label="انتخاب نوع حیوان">
@@ -118,16 +112,14 @@ const animals = [
     color: #fff3d6; text-shadow: 0 4px 28px rgba(0,0,0,.6);
   }
   .hero-sub { margin-top: 12px; color: #eadcb8; font-size: clamp(1rem, 2.2vw, 1.25rem); text-shadow: 0 2px 14px rgba(0,0,0,.6); }
-  .home-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 38px; }
-  .choice {
-    display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 150px; padding: 26px 20px;
-    border-radius: 18px; box-shadow: 0 18px 44px rgba(0,0,0,.5); transition: transform .2s, box-shadow .2s;
+  .home-book {
+    display: flex; flex-direction: column; justify-content: center; gap: 8px; width: min(560px, 100%); min-height: 150px;
+    margin: 38px auto 0; padding: 26px 20px; border-radius: 18px; background: #b94d1e; color: #fff5dc;
+    box-shadow: 0 18px 44px rgba(0,0,0,.5); transition: transform .2s, box-shadow .2s;
   }
-  .choice:hover { transform: translateY(-4px); box-shadow: 0 24px 54px rgba(0,0,0,.6); }
-  .choice b { font-size: clamp(1.35rem, 3vw, 1.8rem); }
-  .choice span { font-size: 14.5px; line-height: 1.7; opacity: .92; }
-  .choice--online { background: #b94d1e; color: #fff5dc; }
-  .choice--inperson { background: #ead9b5; color: #252919; }
+  .home-book:hover { transform: translateY(-4px); box-shadow: 0 24px 54px rgba(0,0,0,.6); }
+  .home-book b { font-size: clamp(1.45rem, 3.4vw, 2rem); }
+  .home-book span { font-size: 15px; line-height: 1.7; opacity: .95; }
   .scroll-hint {
     position: absolute; bottom: 22px; inset-inline: 0; margin-inline: auto; width: max-content;
     display: flex; flex-direction: column; align-items: center; gap: 2px; color: #eadcb8; font-size: 13px; opacity: .85;
@@ -171,8 +163,7 @@ const animals = [
   @media (max-width: 900px) { .guide-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; } }
   @media (max-width: 620px) {
     .hero { padding: 36px 16px 88px; min-height: calc(100svh - 70px); }
-    .home-choices { grid-template-columns: 1fr; gap: 12px; margin-top: 28px; }
-    .choice { min-height: 112px; padding: 20px 18px; }
+    .home-book { min-height: 124px; margin-top: 28px; padding: 20px 16px; }
     .guide-grid { grid-template-columns: 1fr; }
     .animals { padding-top: 40px; }
     .animal-grid { gap: 8px; }

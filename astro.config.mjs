@@ -46,6 +46,8 @@ const trailingSlashLinks = {
 const PRIVATE_PAGES = /\/(appointments-admin|client-admin|client-manage|login|portal|photo-credits)\/$/;
 
 export default defineConfig({
+  // online visits were discontinued; old links and search results land on in-person booking
+  redirects: { '/visit': '/book/' },
   site: 'https://exoticsbymahdiyar.ir',
   integrations: [
     sitemap({

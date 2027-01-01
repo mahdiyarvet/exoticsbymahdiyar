@@ -41,10 +41,10 @@ const breadcrumb = {
   ],
 };
 const vetCta = ({
-  'پرندگان': { href: '/bird-vet', label: 'دامپزشک پرندگان', text: 'اگر دربارهٔ سلامت پرنده‌تان نگران هستید، می‌توانید شرح حال، عکس و فیلم را برای دامپزشک پرندگان بفرستید و ارزیابی اولیه بگیرید.' },
-  'خزندگان': { href: '/reptile-vet', label: 'دامپزشک خزندگان', text: 'اگر دربارهٔ سلامت مار، مارمولک یا لاک‌پشت‌تان نگران هستید، می‌توانید شرح حال و عکس ترارییوم را برای دامپزشک خزندگان بفرستید و ارزیابی اولیه بگیرید.' },
+  'پرندگان': { href: '/bird-vet', label: 'دامپزشک پرندگان', text: 'اگر دربارهٔ سلامت پرنده‌تان نگران هستید، می‌توانید برای معاینهٔ حضوری در تهران نوبت بگیرید.' },
+  'خزندگان': { href: '/reptile-vet', label: 'دامپزشک خزندگان', text: 'اگر دربارهٔ سلامت مار، مارمولک یا لاک‌پشت‌تان نگران هستید، می‌توانید برای معاینهٔ حضوری در تهران نوبت بگیرید.' },
 } as Record<string, { href: string; label: string; text: string }>)[d.category]
-  ?? { href: '/exotic-vet', label: 'دامپزشک اگزوتیک', text: 'اگر دربارهٔ سلامت حیوان اگزوتیک‌تان سؤال یا نگرانی دارید، می‌توانید شرح حال، عکس و فیلم را برای دامپزشک اگزوتیک بفرستید و ارزیابی اولیه بگیرید.' };
+  ?? { href: '/exotic-vet', label: 'دامپزشک اگزوتیک', text: 'اگر دربارهٔ سلامت حیوان اگزوتیک‌تان سؤال یا نگرانی دارید، می‌توانید برای معاینهٔ حضوری در تهران نوبت بگیرید.' };
 
 const related = allArticles
   .filter((a) => a.id !== article.id && a.data.category === d.category)
@@ -73,10 +73,10 @@ const related = allArticles
     )}
     <div class="prose"><Content /></div>
 
-    <aside class="vet-cta" aria-label="ویزیت آنلاین">
+    <aside class="vet-cta" aria-label="نوبت حضوری">
       <p>{vetCta.text}</p>
       <div class="vet-cta__links">
-        <a class="btn" href="/visit">ویزیت آنلاین رایگان</a>
+        <a class="btn" href="/book">رزرو نوبت حضوری</a>
         <a class="btn btn-ghost" href={vetCta.href}>{vetCta.label}</a>
       </div>
     </aside>

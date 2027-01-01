@@ -160,8 +160,8 @@ const websiteSchema = {
         const a = e.target.closest('a[href]');
         if (!a) return;
         const href = a.getAttribute('href') || '';
-        if (href === '/visit' || href.startsWith('/visit#')) {
-          gtag('event', 'visit_cta_click', { link_url: href, link_text: a.textContent.trim().slice(0, 60) });
+        if (/^\/book(\/|#|$)/.test(href)) {
+          gtag('event', 'booking_cta_click', { link_url: href, link_text: a.textContent.trim().slice(0, 60) });
         } else if (href.startsWith('/category/')) {
           gtag('event', 'category_nav_click', { category: href.replace('/category/', '') });
         } else if (a.href && /instagram\.com|wa\.me|t\.me/.test(a.href)) {

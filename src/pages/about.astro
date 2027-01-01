@@ -5,8 +5,16 @@ import Base from '../layouts/Base.astro';
 const about = await getEntry('pages', 'about');
 const { title, role, specialties, education } = about.data;
 const { Content } = await render(about);
+const aboutSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  url: new URL('/about/', Astro.site).href,
+  inLanguage: 'fa-IR',
+  mainEntity: { '@id': new URL('/#mahdiyar', Astro.site).href },
+};
 ---
-<Base title="درباره من" description="دکتر مهدیار رمزگویان، دامپزشک باغ پرندگان تهران و متخصص حیوانات اگزوتیک؛ معرفی، تخصص‌ها و مسیر حرفه‌ای.">
+<Base title="دکتر مهدیار رمزگویان؛ دامپزشک اگزوتیک" description="دکتر مهدیار رمزگویان، دامپزشک باغ پرندگان تهران و متخصص حیوانات اگزوتیک؛ معرفی، تخصص‌ها و مسیر حرفه‌ای.">
+  <script type="application/ld+json" set:html={JSON.stringify(aboutSchema)} />
   <section class="section container about">
     <span class="eyebrow">درباره من</span>
     <h1>{title}</h1>
@@ -34,6 +42,7 @@ const { Content } = await render(about);
     <div class="about-cta">
       <a href="/book" class="btn">رزرو نوبت حضوری</a>
       <a href="/exotic-vet" class="btn btn-ghost">دامپزشک اگزوتیک</a>
+      <a href="/bird-vet" class="btn btn-ghost">دامپزشک پرندگان</a>
       <a href="/reptile-vet" class="btn btn-ghost">دامپزشک خزندگان</a>
       <a href="https://instagram.com/exoticsbymahdiyar" target="_blank" rel="noopener" class="btn btn-ghost">اینستاگرام</a>
     </div>

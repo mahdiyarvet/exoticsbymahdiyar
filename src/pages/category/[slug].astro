@@ -48,6 +48,11 @@ const news = allNews
 const usedNewsCovers = new Set<string>();
 const newsWithCovers = news.map((item) => ({ item, cover: getNewsCover(item, usedNewsCovers) }));
 const initialNewsCount = 18;
+const vetPage = ({
+  birds: { href: '/bird-vet', label: 'دامپزشک پرندگان', text: 'پرنده‌تان حالش خوب نیست یا وقت چکاپش رسیده؟' },
+  reptiles: { href: '/reptile-vet', label: 'دامپزشک خزندگان', text: 'خزنده‌تان حالش خوب نیست یا وقت چکاپش رسیده؟' },
+} as Record<string, { href: string; label: string; text: string }>)[category.slug]
+  ?? { href: '/exotic-vet', label: 'دامپزشک اگزوتیک', text: 'حیوان‌تان حالش خوب نیست یا وقت چکاپش رسیده؟' };
 const totalItems = articles.length + news.length;
 
 const listSchema = {
@@ -101,6 +106,11 @@ const listSchema = {
         </a>
       ))}
     </nav>
+
+    <aside class="category-vet" aria-label={vetPage.label}>
+      <p>{vetPage.text} ویزیت حضوری در تهران با دکتر مهدیار رمزگویان.</p>
+      <a class="btn" href={vetPage.href}>{vetPage.label}</a>
+    </aside>
 
     {totalItems === 0 ? (
       <div class="empty"><h2>هنوز مطلبی در این دسته نیست</h2><p class="muted">محتوای این بخش به‌زودی اضافه می‌شود.</p></div>
@@ -165,6 +175,7 @@ const listSchema = {
   .hero-copy{display:flex;flex-direction:column;justify-content:center;padding:44px 52px}.hero-copy h1{font-size:clamp(2.8rem,7vw,5.4rem);line-height:1.05;margin-block:4px 14px}.hero-copy p{max-width:58ch;color:#55563f;line-height:1.9}.hero-image{min-height:350px;overflow:hidden;clip-path:polygon(10% 0,100% 0,100% 100%,0 100%,8% 84%,2% 66%,9% 48%,2% 28%)}.hero-image img{width:100%;height:100%;object-fit:cover}
   .category-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.category-stats span{padding:8px 13px;border:1px solid rgba(77,78,50,.22);border-radius:999px;font-size:12px}.category-stats b{color:#a94b1e;font-size:15px;margin-inline-end:3px}
   .category-tabs{display:grid;grid-template-columns:repeat(4,1fr);margin-top:18px;overflow:hidden;border:1px solid rgba(196,154,74,.32);border-radius:14px;background:#252a17}.category-tabs a{display:flex;align-items:center;justify-content:center;gap:9px;padding:15px 10px;color:#d8c49a;font-size:14px;font-weight:700;border-inline-start:1px solid rgba(196,154,74,.22);transition:.2s}.category-tabs a:first-child{border-inline-start:0}.category-tabs a:hover,.category-tabs a.active{background:#353b20;color:#f1d591;box-shadow:inset 0 -3px #bd8532}.category-tabs span{color:#c99b49;font-size:18px}
+  .category-vet{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;margin-top:18px;padding:18px 22px;background:var(--surface);border:1px solid var(--border);border-inline-start:4px solid var(--brand);border-radius:var(--radius)}.category-vet p{line-height:1.9}
   .content-section{padding-top:58px}.content-section+.content-section{margin-top:56px;padding-top:50px;border-top:1px solid var(--border)}.section-head{margin-bottom:26px}.section-head h2{font-size:clamp(1.7rem,4vw,2.5rem)}.count{padding:7px 12px;border:1px solid var(--border);border-radius:999px;color:var(--text-muted);font-size:12px}.news-entry{min-width:0}.news-entry :global(.card){height:100%}
   .load-more{display:block;margin:32px auto 0;padding:11px 24px;border:1px solid rgba(63,174,109,.45);border-radius:999px;background:var(--surface);color:var(--brand);font:inherit;font-weight:700;cursor:pointer}.load-more:hover{background:var(--brand);color:#07110b}.empty{text-align:center;padding:90px 20px}.empty-inline{padding:28px;border:1px dashed var(--border);border-radius:var(--radius);text-align:center}
   @media(max-width:800px){.category-hero{grid-template-columns:1fr}.hero-copy{padding:34px 28px}.hero-image{min-height:260px;clip-path:none}.category-tabs{grid-template-columns:1fr 1fr}.category-tabs a:nth-child(3){border-top:1px solid rgba(196,154,74,.22)}.category-tabs a:nth-child(4){border-top:1px solid rgba(196,154,74,.22)}}

@@ -49,6 +49,7 @@ const isHome = Astro.url.pathname === '/';
 const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
+  '@id': new URL('/#mahdiyar', Astro.site).href,
   name: 'دکتر مهدیار رمزگویان',
   jobTitle: 'دامپزشک حیوانات اگزوتیک',
   description: 'دامپزشک باغ پرندگان تهران، متخصص طب حیوانات اگزوتیک، خزندگان و پرندگان زینتی.',
